@@ -70,7 +70,10 @@ describe("CopyButton", () => {
     fireEvent.click(button);
 
     expect(onCopy).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Copying..." })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Copying..." })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
 
     await act(async () => {
       rejectCopy(new Error("Clipboard denied"));
@@ -131,6 +134,41 @@ describe("CopyButton", () => {
       fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     });
     expect(onSdkSuccess).toHaveBeenCalledWith("INV-UISDK");
+    expect((await axe.run(container)).violations).toEqual([]);
+  });
+
+  it("renders a single root element, supports iconOnly, and allows Radix asChild safely", async () => {
+    const onRadixSuccess = vi.fn();
+    const { container, rerender } = render(
+      <CopyButton
+        value="INV-2026-0842"
+        label="Copy invoice ID"
+        iconOnly
+        size="xs"
+      />,
+    );
+    expect(container.childElementCount).toBe(1);
+    expect(
+      screen.getByRole("button", { name: "Copy invoice ID" }),
+    ).toBeInTheDocument();
+    expect((await axe.run(container)).violations).toEqual([]);
+
+    rerender(
+      <RadixCopyButton
+        asChild
+        value="INV-ASCHILD"
+        label="Custom copy link"
+        onCopy={vi.fn().mockResolvedValue(undefined)}
+        onCopySuccess={onRadixSuccess}
+      >
+        <a href="#copied">Custom copy link</a>
+      </RadixCopyButton>,
+    );
+    const linkTrigger = screen.getByRole("link", { name: "Custom copy link" });
+    await act(async () => {
+      fireEvent.click(linkTrigger);
+    });
+    expect(onRadixSuccess).toHaveBeenCalledWith("INV-ASCHILD");
     expect((await axe.run(container)).violations).toEqual([]);
   });
 

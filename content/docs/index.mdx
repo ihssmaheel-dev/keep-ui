@@ -1,23 +1,34 @@
 ---
 title: Introduction
-description: Components that make every change visible. Built with Base UI, Radix UI, UI SDK, and Tailwind CSS.
+description: Accessible shadcn/ui components that make every change visible. Built with React, TypeScript, and Tailwind CSS.
 ---
 
-Keep UI is an open-source `shadcn` registry of accessible components that make data changes clear, previewable, and recoverable.
+Keep UI is an open-source `shadcn/ui` component registry designed for the moments where users lose work, context, or time—making diffs readable, edits reviewable, and actions recoverable.
 
-## Principles
+## Key Features
 
-- **Never wonder what changed.** Surface diffs, field changes, and status clearly without visual noise.
-- **Props in, callbacks out.** No database, API key, or backend required.
-- **Choose your primitives.** Every component ships in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with consistent props.
-- **Theme-native.** Styled with Tailwind CSS and your own shadcn CSS variables (`--background`, `--foreground`, `--border`, `--primary`, `--destructive`).
+- **Props in, callbacks out** - Every component runs purely client-side with zero backend, database, or AI keys required.
+- **Built for real edge cases** - Nested objects, arrays, `Date` values, `NaN`, async failures, double clicks, and timer cleanups handled out of the box.
+- **Three primitive targets** - Available across **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) with matching props and behavior.
+- **Theme-native** - Styled with Tailwind CSS v4 and standard shadcn CSS variables (`--background`, `--foreground`, `--border`, `--primary`, `--destructive`).
+- **Accessible by default** - Semantic `<ins>` / `<del>` tags, `aria-live` status announcements, keyboard navigation, and `prefers-reduced-motion` support.
 
-## Installation
+## Why Keep UI?
 
-Install any component directly with the `shadcn` CLI. No separate package installation is required—you own the source code added to your project.
+Most UI libraries stop at basic inputs and dialogs, leaving teams to re-invent change tracking, field-level revert bars, and safe async triggers from scratch. Keep UI gives you copy-paste source components that drop straight into your codebase via the `shadcn` CLI—ready to inspect, customize, and own.
 
-```bash
-npx shadcn@latest add https://example.com/r/animated-diff.json
-```
+Every component page lets you preview **Base UI**, **Radix UI**, and **UI SDK** implementations side-by-side, switch across 8 style presets (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`), test loading/error/success states, and copy the exact CLI command or source code.
 
-Each component page includes interactive previews, style presets (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`), and primitive-specific install commands for **Base UI**, **Radix UI**, and **UI SDK**.
+## Quick Install
+
+Install any component directly with the `shadcn` CLI (once hosted on your domain or configured with `NEXT_PUBLIC_SITE_URL`):
+
+<PackageCommand componentName="animated-diff" />
+
+## Credits
+
+- [Base UI](https://base-ui.com) - Default headless primitives.
+- [Radix UI](https://www.radix-ui.com) - Alternative accessible primitives.
+- [UI SDK](https://ui-sdk.dev) - Composable React UI primitives.
+- [shadcn/ui](https://ui.shadcn.com) - Styling conventions and registry CLI.
+- [Fumadocs](https://fumadocs.dev) - Documentation framework.

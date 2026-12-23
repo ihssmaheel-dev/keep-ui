@@ -15,9 +15,24 @@ import { PrimitiveTabs } from "@/components/component-doc-provider";
 
 <ComponentInstall componentName="animated-diff" />
 
-## Usage
+## Layout
+
+```tsx
+import { AnimatedDiff } from "@/components/animated-diff";
+
+<AnimatedDiff
+  title="Invoice changes"
+  before={{ tier: "Pro", seats: 12 }}
+  after={{ tier: "Team", seats: 18 }}
+  showModeToggle
+/>
+```
+
+## Examples
 
 ### Scalar or formatted currency
+
+Format numbers, currencies, or dates consistently with `formatValue`.
 
 ```tsx
 import { AnimatedDiff } from "@/components/animated-diff";
@@ -33,7 +48,9 @@ export function TotalDiff() {
 }
 ```
 
-### Inline text diff
+### Inline word or character diff
+
+Use `granularity` (`"word"`, `"char"`, or `"line"`) to highlight exact additions and removals.
 
 ```tsx
 <AnimatedDiff
@@ -43,7 +60,9 @@ export function TotalDiff() {
 />
 ```
 
-### Structured object with mode toggle
+### Structured objects with mode switching
+
+Pass plain objects or arrays to flatten nested paths (`billing.terms`, `items[0].qty`) and collapse unchanged keys cleanly.
 
 ```tsx
 <AnimatedDiff
@@ -62,27 +81,72 @@ export function TotalDiff() {
 | --- | --- | --- | --- |
 | `before` | `DiffInput` | — | Previous scalar, `Date`, string, array, or plain object. |
 | `after` | `DiffInput` | — | Current or proposed value. |
-| `mode` | `"auto" \| "inline" \| "unified" \| "split"` | `"auto"` | Picks `inline` for single-line scalars/strings and `unified` for objects or multi-line strings. |
+| `mode` | `"auto" \| "inline" \| "unified" \| "split"` | `"auto"` | Picks `inline` for single-line values and `unified` for objects or multi-line strings. |
 | `defaultMode` | `"inline" \| "unified" \| "split"` | auto-resolved | Initial mode when `mode="auto"` or `showModeToggle` is enabled. |
-| `showModeToggle` | `boolean` | `false` | Renders a ToggleGroup to switch between Inline, Unified, and Split views. |
+| `showModeToggle` | `boolean` | `false` | Renders an accessible toggle group to switch between Inline, Unified, and Split views. |
 | `granularity` | `"word" \| "char" \| "line"` | `"word"` | Token granularity for string diffs. |
-| `animate` | `boolean` | `true` | Enables 150–250 ms CSS highlight transitions on updates (disabled automatically when reduced motion is preferred). |
-| `showUnchanged` | `boolean` | `false` | Expands unchanged rows/lines initially instead of collapsing them. |
-| `labels` | `{ before?: string; after?: string; unchanged?: string; noChanges?: string }` | English defaults | Custom labels for panes and empty/unchanged states. |
+| `animate` | `boolean` | `true` | Enables subtle 200 ms CSS highlight transitions when diff values change. |
+| `showUnchanged` | `boolean` | `false` | Expands unchanged rows initially instead of collapsing them. |
+| `labels` | `{ before?: string; after?: string; unchanged?: string; noChanges?: string }` | English defaults | Custom text for panes and empty/unchanged controls. |
 | `formatValue` | `(value: unknown, key?: string) => string` | — | Custom formatter applied to scalars and object fields. |
 | `onModeChange` | `(mode: "inline" \| "unified" \| "split") => void` | — | Callback fired when the user switches view modes. |
-| `title` | `string` | — | Optional header title and accessible region label. |
+| `title` | `string` | — | Optional header caption and accessible region label. |
 
-## States
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-mode]",
+      value: ["inline", "unified", "split"],
+    },
+    {
+      title: "[data-animating]",
+      value: ["true", "false"],
+    },
+    {
+      title: "Unchanged trigger",
+      value: ["[data-panel-open] (Base UI)", "[data-state] (Radix)", "[data-open] (UI SDK)"],
+    },
+  ]}
+/>
 
-- **No changes:** Displays `"No changes"` cleanly when `before` and `after` are equal (including `NaN`, `-0`, and equal `Date` instances).
-- **Added / Removed / Modified:** Pairs color tokens with semantic `<ins>` / `<del>` tags and `+` / `-` / `→` indicators.
-- **Unchanged rows collapsed:** Structured and multi-line diffs collapse unchanged fields behind a `Collapsible` trigger.
-- **320px responsive:** `split` view stacks vertically below `sm`, and long unbroken tokens wrap cleanly with `[overflow-wrap:anywhere]`.
+## Features
 
-## Accessibility Notes
+### Word-Level Highlights Across Views
 
-- Renders inside `role="region"` with an accessible label (`title ?? "Changes"`).
-- Provides `sr-only` `"Removed: "` / `"Added: "` / `"Previous value: "` / `"New value: "` prefixes so screen readers do not rely on color or strikethrough styling alone.
-- Available in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with consistent keyboard navigation and `focus-visible` rings.
+Modified string values inside structured objects, `unified` rows, and `split` panes highlight only the changed words or characters using LCS token diffing (`diffTokens`) with a safe 250k DP-cell cap for large inputs.
+
+### Structural Stability & Edge-Case Guards
+
+Compares `NaN`, `-0`, equal `Date` instances, and nested objects structurally so re-rendering with fresh object references never triggers false highlight pulses.
+
+### Collapsible Unchanged Rows
+
+Keeps attention on what actually changed while letting reviewers expand unchanged fields on demand—syncing automatically if `showUnchanged` changes dynamically.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus between mode toggle options and the unchanged rows trigger.",
+    },
+    {
+      keys: ["ArrowLeft", "ArrowRight"],
+      description: "Moves selection across Inline, Unified, and Split buttons when mode toggle is enabled.",
+    },
+    {
+      keys: ["Enter"],
+      description: "Expands or collapses the unchanged rows panel when focused on the trigger.",
+    },
+    {
+      keys: ["Space"],
+      description: "Toggles the focused mode button or unchanged rows panel.",
+    },
+  ]}
+/>
+
+- Wraps output in `role="region"` (`aria-label={title ?? "Changes"}`) with `sr-only` `"Removed: "` / `"Added: "` / `"Previous value: "` / `"New value: "` cues paired with `<del>` and `<ins>` elements.
 - Respects `prefers-reduced-motion` (`motion-reduce:transition-none`) and cleans up highlight timers on rapid updates or unmount.

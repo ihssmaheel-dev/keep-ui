@@ -17,6 +17,36 @@ export interface UseCopyActionOptions {
   onCopyError?: (error: unknown) => void;
 }
 
+function fallbackExecCopy(value: string): boolean {
+  if (typeof document === "undefined" || !document.body) return false;
+  const textarea = document.createElement("textarea");
+  textarea.value = value;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.top = "-9999px";
+  textarea.style.left = "-9999px";
+  textarea.style.opacity = "0";
+
+  document.body.appendChild(textarea);
+  const selection = document.getSelection();
+  const previousRange =
+    selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null;
+
+  try {
+    textarea.focus({ preventScroll: true });
+    textarea.select();
+    return typeof document.execCommand === "function"
+      ? document.execCommand("copy")
+      : false;
+  } finally {
+    document.body.removeChild(textarea);
+    if (previousRange && selection) {
+      selection.removeAllRanges();
+      selection.addRange(previousRange);
+    }
+  }
+}
+
 export function useCopyAction({
   value,
   label = "Copy",
@@ -33,6 +63,7 @@ export function useCopyAction({
     React.useState<CopyStatus>("idle");
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const mountedRef = React.useRef(true);
+  const copyingRef = React.useRef(false);
 
   const status = controlledStatus ?? internalStatus;
 
@@ -62,9 +93,10 @@ export function useCopyAction({
   }, [clearResetTimer, resetDelayMs]);
 
   async function handleCopy() {
-    if (status === "copying" || disabled) return;
+    if (copyingRef.current || status === "copying" || disabled) return;
 
     clearResetTimer();
+    copyingRef.current = true;
     if (controlledStatus === undefined) {
       setInternalStatus("copying");
     }
@@ -72,14 +104,13 @@ export function useCopyAction({
     try {
       if (onCopy) {
         await onCopy(value);
-      } else {
-        if (
-          typeof navigator === "undefined" ||
-          !navigator.clipboard?.writeText
-        ) {
-          throw new Error("Clipboard API is unavailable in this context.");
-        }
+      } else if (
+        typeof navigator !== "undefined" &&
+        navigator.clipboard?.writeText
+      ) {
         await navigator.clipboard.writeText(value);
+      } else if (!fallbackExecCopy(value)) {
+        throw new Error("Clipboard API is unavailable in this context.");
       }
 
       if (!mountedRef.current) return;
@@ -95,6 +126,8 @@ export function useCopyAction({
         scheduleReset();
       }
       onCopyError?.(error);
+    } finally {
+      copyingRef.current = false;
     }
   }
 

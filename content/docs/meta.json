@@ -3,8 +3,11 @@
   "pages": [
     "index",
     "components/index",
+    "utilities/index",
     "changelog",
     "---Components---",
-    "...components"
+    "...components",
+    "---Utilities---",
+    "...utilities"
   ]
 }

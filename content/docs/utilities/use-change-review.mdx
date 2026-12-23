@@ -1,0 +1,44 @@
+---
+title: Change Review Model
+description: Headless React state hook for tracking unsaved field diffs, reverting individual edits, and recovering from failed saves.
+---
+
+`useChangeReviewModel` (`@/lib/change-review`) drives [Change Review Bar](/docs/components/change-review-bar). Use it directly if you want full control over custom sticky banners, modal drawers, or multi-panel editors while keeping consistent diffing and async save safety.
+
+## Usage
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { useChangeReviewModel } from "@/lib/change-review";
+
+export function CustomSaveFooter({ saved, draft, onRevertField, onSave }) {
+  const model = useChangeReviewModel({
+    before: saved,
+    after: draft,
+    onRevertField,
+    onSave,
+  });
+
+  return (
+    <div>
+      <span>{model.changeCountText}</span>
+      <button
+        type="button"
+        aria-disabled={model.status === "saving" || undefined}
+        onClick={model.handleSave}
+      >
+        {model.status === "error" ? model.copy.retry : model.copy.save}
+      </button>
+    </div>
+  );
+}
+```
+
+## Features
+
+- **Double-click save lock:** Ignores duplicate activations while `onSave` is pending without losing keyboard focus.
+- **Non-destructive error handling:** Rejected saves keep `after` completely intact, surface `resolvedError`, and switch `status` to `"error"`.
+- **Automatic edit awareness:** If a user edits a field while `"saved"` confirmation is still visible, the timer cancels and returns to `"idle"` immediately.
+- **Unmount safety:** Skips state updates and clears pending reset timers on unmount.

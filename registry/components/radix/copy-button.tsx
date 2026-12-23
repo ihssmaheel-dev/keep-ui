@@ -24,6 +24,10 @@ const copyButtonVariants = cva(
         xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs",
         sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem]",
         lg: "h-9 gap-1.5 px-2.5",
+        icon: "size-8",
+        "icon-xs": "size-6 rounded-[min(var(--radius-md),10px)]",
+        "icon-sm": "size-7 rounded-[min(var(--radius-md),12px)]",
+        "icon-lg": "size-9",
       },
     },
     defaultVariants: {
@@ -33,15 +37,32 @@ const copyButtonVariants = cva(
   },
 );
 
+export type CopyButtonSize = "default" | "xs" | "sm" | "lg";
+
+const ICON_ONLY_SIZE_MAP: Record<
+  CopyButtonSize,
+  "icon" | "icon-xs" | "icon-sm" | "icon-lg"
+> = {
+  default: "icon",
+  xs: "icon-xs",
+  sm: "icon-sm",
+  lg: "icon-lg",
+};
+
 export interface CopyButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onCopy">,
-    Omit<VariantProps<typeof copyButtonVariants>, "variant"> {
+  extends Omit<
+      React.ButtonHTMLAttributes<HTMLButtonElement>,
+      "onClick" | "onCopy"
+    >,
+    Omit<VariantProps<typeof copyButtonVariants>, "variant" | "size"> {
   asChild?: boolean;
   value: string;
   label?: string;
   copiedLabel?: string;
   errorLabel?: string;
   resetDelayMs?: number;
+  size?: CopyButtonSize;
+  iconOnly?: boolean;
   onCopy?: (value: string) => void | Promise<void>;
   onCopySuccess?: (value: string) => void;
   onCopyError?: (error: unknown) => void;
@@ -55,13 +76,15 @@ export function CopyButton({
   copiedLabel = "Copied",
   errorLabel = "Copy failed",
   resetDelayMs = 2000,
+  size = "sm",
+  iconOnly = false,
   onCopy,
   onCopySuccess,
   onCopyError,
   status: controlledStatus,
-  size = "sm",
   className,
   disabled,
+  children,
   ...props
 }: CopyButtonProps) {
   const { status, currentLabel, announcement, handleCopy } = useCopyAction({
@@ -77,44 +100,62 @@ export function CopyButton({
     onCopyError,
   });
 
-  const Comp = asChild ? Slot.Root : "button";
+  const isCopying = status === "copying";
+  const resolvedSize = iconOnly ? ICON_ONLY_SIZE_MAP[size] : size;
+  const sharedClassName = cn(
+    copyButtonVariants({
+      variant: status === "error" ? "destructive" : "outline",
+      size: resolvedSize,
+    }),
+    "min-w-0 max-w-full",
+    isCopying && "pointer-events-none opacity-80",
+    className,
+  );
 
-  return (
-    <>
-      <Comp
-        type={asChild ? undefined : "button"}
-        disabled={disabled || status === "copying"}
+  if (asChild && React.isValidElement(children)) {
+    return (
+      <Slot.Root
         onClick={handleCopy}
         data-slot="copy-button"
         data-status={status}
         aria-label={currentLabel}
-        className={cn(
-          copyButtonVariants({
-            variant: status === "error" ? "destructive" : "outline",
-            size,
-          }),
-          "min-w-0 max-w-full",
-          className,
-        )}
+        aria-disabled={disabled || isCopying || undefined}
+        className={sharedClassName}
         {...props}
       >
-        {status === "copying" ? (
-          <Loader2
-            className="size-3.5 animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-        ) : status === "copied" ? (
-          <Check className="size-3.5" aria-hidden="true" />
-        ) : status === "error" ? (
-          <AlertCircle className="size-3.5" aria-hidden="true" />
-        ) : (
-          <Copy className="size-3.5" aria-hidden="true" />
-        )}
-        <span className="truncate">{currentLabel}</span>
-      </Comp>
+        {children}
+      </Slot.Root>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      aria-disabled={isCopying || undefined}
+      onClick={handleCopy}
+      data-slot="copy-button"
+      data-status={status}
+      aria-label={currentLabel}
+      className={sharedClassName}
+      {...props}
+    >
+      {isCopying ? (
+        <Loader2
+          className="size-3.5 animate-spin motion-reduce:animate-none"
+          aria-hidden="true"
+        />
+      ) : status === "copied" ? (
+        <Check className="size-3.5" aria-hidden="true" />
+      ) : status === "error" ? (
+        <AlertCircle className="size-3.5" aria-hidden="true" />
+      ) : (
+        <Copy className="size-3.5" aria-hidden="true" />
+      )}
+      {iconOnly ? null : <span className="truncate">{currentLabel}</span>}
       <span className="sr-only" aria-live="polite" role="status">
         {announcement}
       </span>
-    </>
+    </button>
   );
 }

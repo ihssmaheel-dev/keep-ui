@@ -18,6 +18,7 @@ export interface RegistryCatalogItem {
   description: string;
   group: ChangeGroup;
   docsPath: string;
+  isNew?: boolean;
 }
 
 export const registryCatalog: RegistryCatalogItem[] = [
@@ -36,6 +37,7 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Sticky or inline review bar with per-field revert, discard, and recoverable save handling.",
     group: "Control changes",
     docsPath: "/docs/components/change-review-bar",
+    isNew: true,
   },
   {
     slug: "copy-button",
@@ -44,6 +46,34 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Accessible one-click copy trigger with loading, copied, and recoverable error feedback.",
     group: "Utilities",
     docsPath: "/docs/components/copy-button",
+  },
+];
+
+export const utilitiesCatalog: RegistryCatalogItem[] = [
+  {
+    slug: "diff-engine",
+    name: "Diff Engine",
+    description:
+      "Pure diffing, token LCS comparison, and immutable path revert helpers shared across components.",
+    group: "Utilities",
+    docsPath: "/docs/utilities/diff-engine",
+  },
+  {
+    slug: "use-change-review",
+    name: "Change Review Model",
+    description:
+      "State machine hook powering dirty detection, field-level revert, save locks, and retryable errors.",
+    group: "Utilities",
+    docsPath: "/docs/utilities/use-change-review",
+    isNew: true,
+  },
+  {
+    slug: "use-copy-action",
+    name: "Copy Action Hook",
+    description:
+      "Async clipboard hook with fallback support, timer cleanup, and live-region status announcements.",
+    group: "Utilities",
+    docsPath: "/docs/utilities/use-copy-action",
   },
 ];
 

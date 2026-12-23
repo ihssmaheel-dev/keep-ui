@@ -1,0 +1,44 @@
+---
+title: Copy Action Hook
+description: Async clipboard hook with automatic fallback, double-click guards, timer cleanup, and screen-reader announcements.
+---
+
+`useCopyAction` (`@/hooks/use-copy-action`) powers [Copy Button](/docs/components/copy-button). Use it directly whenever you want to wire clipboard copying with safe loading/error recovery into your own custom trigger, menu item, or keyboard shortcut.
+
+## Usage
+
+```tsx
+"use client";
+
+import { useCopyAction } from "@/hooks/use-copy-action";
+
+export function CustomCopyLink({ text }: { text: string }) {
+  const { status, currentLabel, announcement, handleCopy } = useCopyAction({
+    value: text,
+    label: "Copy link",
+    copiedLabel: "Link copied",
+  });
+
+  return (
+    <button
+      type="button"
+      aria-disabled={status === "copying" || undefined}
+      onClick={handleCopy}
+    >
+      {currentLabel}
+      <span className="sr-only" aria-live="polite" role="status">
+        {announcement}
+      </span>
+    </button>
+  );
+}
+```
+
+## API Reference
+
+| Return / Option | Type | Description |
+| --- | --- | --- |
+| `status` | `"idle" \| "copying" \| "copied" \| "error"` | Current lifecycle state (respects optional controlled `status` override). |
+| `currentLabel` | `string` | Computed button label matching idle, copying, copied, or error text. |
+| `announcement` | `string` | Screen-reader message emitted on success or error. |
+| `handleCopy` | `() => Promise<void>` | Writes `value` via `onCopy`, `navigator.clipboard.writeText`, or `execCommand("copy")` fallback. |

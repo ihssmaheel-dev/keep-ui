@@ -1,19 +1,54 @@
 ---
 title: Changelog
-description: Release history and updates for Keep UI.
+description: Latest updates, improvements, and announcements.
 ---
 
-## 0.3.0 — Change Review Bar
+## December 2026 — Animated Diff and Copy Button Polish
 
-- Added **Change Review Bar** (`change-review-bar`) with sticky and inline layouts, expandable `before → after` field diffs (nested objects, arrays, `Date`), per-field revert (`revertDiffPath`), discard all, double-click save guard, and recoverable error state.
-- Published **Base UI**, **Radix UI**, and **UI SDK** registry variants (`change-review-bar`, `change-review-bar-radix`, `change-review-bar-ui-sdk`).
+<ReleaseMeta date="December 23, 2026" badge="Latest" />
 
-## 0.2.0 — Animated Diff
+In [Animated Diff](/docs/components/animated-diff), modified string fields inside structured objects, unified rows, and split panes now spotlight only the changed words instead of marking the entire string as replaced. Re-rendering with a fresh object or array literal whose values did not change no longer flashes a highlight border, and toggling `showUnchanged` or changing input types under `mode="auto"` updates the view right away.
 
-- Added **Animated Diff** (`animated-diff`) with support for scalars, `Date`, word/character/line LCS text diffs, nested objects and arrays, `inline` / `unified` / `split` views, and `prefers-reduced-motion` transitions.
-- Added **Base UI**, **Radix UI**, and **UI SDK** registry variants for every component, plus 8 shadcn style presets (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`).
+In [Copy Button](/docs/components/copy-button), the trigger now renders a single DOM element instead of a fragment wrapper, so placing it inside flex rows, table cells, or tooltip triggers never adds unexpected spacing. While an async copy runs, `aria-disabled="true"` keeps keyboard focus on the button until confirmation arrives.
 
-## 0.1.0 — Initial Release
+### Other changes
 
-- Launched **Keep UI** with Next.js, Fumadocs, Tailwind CSS, and flat `/r/` `shadcn` registry endpoints.
-- Released **Copy Button** (`copy-button`) with async loading, recoverable error states, and screen-reader announcements.
+- **Token-level string diffs.** `SingleSideTokens` inside `@/lib/diff-view` reuses `diffTokens` across `split`, `unified`, and nested object string fields.
+- **Consistent sizing & compact icons.** Added `size` (`xs`, `sm`, `default`, `lg`) and `iconOnly` square triggers across **Base UI**, **Radix UI**, and **UI SDK**.
+- **Safer composition & fallback.** Fixed `asChild` single-element forwarding via `Slot.Root` in the Radix UI variant, and added an off-screen `<textarea>` fallback in `useCopyAction` when `navigator.clipboard` is unavailable.
+- **Utilities documentation.** Added the [Utilities](/docs/utilities) section documenting `Diff Engine`, `Change Review Model`, and `Copy Action Hook`.
+
+<PackageCommand componentName="copy-button" />
+
+## December 2026 — Change Review Bar
+
+<ReleaseMeta date="December 23, 2026" />
+
+[Change Review Bar](/docs/components/change-review-bar) helps people inspect unsaved edits before committing them—and recover cleanly if saving fails. It floats as a sticky footer bar by default (`position="sticky"`) or sits inline (`position="inline"`), summarizes changed fields, and expands a review drawer showing every `before → after` delta.
+
+<PackageCommand componentName="change-review-bar" />
+
+### Features
+
+- **Immutable per-field revert.** `revertDiffPath` restores nested object keys, array items, added list entries, and cloned `Date` objects without mutating baseline snapshots.
+- **Double-click & error recovery.** Duplicate clicks while saving are ignored without dropping focus. If `onSave` rejects, unsaved edits stay intact behind a `role="alert"` banner with a `Retry save` action.
+- **Smart save state reset.** When a user starts editing again while `"Saved"` confirmation is still visible, the timer clears immediately and returns the bar to `"Save changes"`.
+- **Keyboard & screen-reader support.** Pressing `Escape` collapses the expanded drawer, revert buttons expose `"Revert <field>"` labels, and `aria-live="polite"` announces save results.
+
+## December 2026 — Animated Diff & Multi-Primitive Support
+
+<ReleaseMeta date="December 22, 2026" />
+
+Added [Animated Diff](/docs/components/animated-diff) alongside full **Base UI**, **Radix UI**, and **UI SDK** support across the registry so every component installs with matching props and behavior regardless of your underlying primitive library.
+
+### Highlights
+
+- **Multi-format comparisons.** Handles numbers, `Date` instances, `NaN`, `-0`, word/character/line text diffs, arrays, and deeply nested objects with circular reference protection.
+- **Three layouts.** Switch cleanly between `inline`, `unified`, and responsive `split` panes that stack automatically at `320px` width.
+- **Interactive docs & presets.** Preview every component across 8 shadcn style presets (`Vega`, `Nova`, `Maia`, `Lyra`, `Mira`, `Luma`, `Sera`, `Rhea`), inspect syntax-highlighted source code, and trigger loading, error, and success states.
+
+## December 2026 — Initial Release
+
+<ReleaseMeta date="December 22, 2026" />
+
+Launched **Keep UI**—an open-source `shadcn/ui` registry focused on the moments where users lose work, context, or time. Shipped [Copy Button](/docs/components/copy-button), static `/r/*.json` registry endpoints, documentation search, and automated install checks against fresh **Next.js** and **Vite** projects.

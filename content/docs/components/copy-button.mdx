@@ -15,7 +15,19 @@ import { PrimitiveTabs } from "@/components/component-doc-provider";
 
 <ComponentInstall componentName="copy-button" />
 
-## Usage
+## Layout
+
+```tsx
+import { CopyButton } from "@/components/copy-button";
+
+<CopyButton value="INV-2026-0842" />
+```
+
+## Examples
+
+### Button with custom labels
+
+Customize idle, success, and failure copy labels for record IDs, tokens, or share links.
 
 ```tsx
 import { CopyButton } from "@/components/copy-button";
@@ -31,6 +43,20 @@ export function InvoiceHeader() {
 }
 ```
 
+### Compact icon-only trigger
+
+Pass `iconOnly` and `size="xs"` inside toolbars, tables, or code headers while preserving full screen-reader labels.
+
+```tsx
+<CopyButton
+  value="pnpm dlx shadcn@latest add https://example.com/r/copy-button.json"
+  label="Copy install command"
+  copiedLabel="Copied command"
+  iconOnly
+  size="xs"
+/>
+```
+
 ## API Reference
 
 ### Props
@@ -38,25 +64,65 @@ export function InvoiceHeader() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `string` | — | Text written to the clipboard on activation. |
-| `label` | `string` | `"Copy"` | Idle button label. |
+| `label` | `string` | `"Copy"` | Idle button label (also used as `aria-label` when `iconOnly` is enabled). |
 | `copiedLabel` | `string` | `"Copied"` | Label shown after copy succeeds. |
 | `errorLabel` | `string` | `"Copy failed"` | Label shown when copy throws or clipboard is blocked. |
-| `resetDelayMs` | `number` | `2000` | Time before copied or error state returns to idle. |
-| `onCopy` | `(value: string) => void \| Promise<void>` | `navigator.clipboard.writeText` | Custom copy handler. |
+| `resetDelayMs` | `number` | `2000` | Time in milliseconds before copied or error state returns to idle. |
+| `size` | `"default" \| "xs" \| "sm" \| "lg"` | `"sm"` | Button size variant consistent across all primitives. |
+| `iconOnly` | `boolean` | `false` | Renders a square icon-only button with an accessible screen-reader label. |
+| `asChild` | `boolean` | `false` | *(Radix UI variant)* Merges copy behavior and attributes onto your single child element via `Slot.Root`. |
+| `onCopy` | `(value: string) => void \| Promise<void>` | `navigator.clipboard.writeText` | Custom copy handler. Falls back cleanly via `execCommand("copy")` if `navigator.clipboard` is unavailable. |
 | `onCopySuccess` | `(value: string) => void` | — | Callback fired after copy succeeds. |
 | `onCopyError` | `(error: unknown) => void` | — | Callback fired if copy fails. |
 | `status` | `"idle" \| "copying" \| "copied" \| "error"` | — | Optional controlled status override. |
 
-## States
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-status]",
+      value: ["idle", "copying", "copied", "error"],
+    },
+    {
+      title: "[data-slot]",
+      value: ["button (Base UI)", "copy-button (Radix / UI SDK)"],
+    },
+  ]}
+/>
 
-- **Idle:** Shows copy icon and `label`.
-- **Copying:** Disables repeated activation while an async `onCopy` handler is running.
-- **Copied:** Shows check icon and `copiedLabel`, then resets after `resetDelayMs`.
-- **Error:** Switches to destructive outline styling and `errorLabel` so failures remain visible.
+## Features
 
-## Accessibility Notes
+### Single-Element Composition
 
-- Available in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with keyboard activation (`Enter` / `Space`) and `focus-visible` ring.
-- Announces completion or failure via an `sr-only` `role="status"` (`aria-live="polite"`) region.
-- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`, `motion-reduce:animate-none`).
-- Cleans up reset timers on unmount to prevent state updates on unmounted components.
+Renders a single `<button>` root without a wrapper fragment so parent `flex` gaps, table alignment, and `TooltipTrigger` composition behave predictably.
+
+### Focus-Safe Loading & Recoverable Errors
+
+Locks duplicate clicks during async `onCopy` calls with `aria-disabled="true"` instead of HTML `disabled`, keeping keyboard focus intact. Failed copies stay visibly highlighted in destructive styling and recover cleanly.
+
+### Clipboard Fallback
+
+Uses `navigator.clipboard.writeText` by default and automatically falls back to a temporary off-screen `<textarea>` copy when running in non-HTTPS or restricted contexts.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus to the copy trigger.",
+    },
+    {
+      keys: ["Enter"],
+      description: "Copies the configured value to the clipboard.",
+    },
+    {
+      keys: ["Space"],
+      description: "Copies the configured value to the clipboard.",
+    },
+  ]}
+/>
+
+- Announces copy completion or failure via an internal `sr-only` `role="status"` (`aria-live="polite"`) region.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`, `motion-reduce:animate-none`) and cleans up reset timers on unmount.

@@ -1,0 +1,51 @@
+---
+title: Diff Engine
+description: Pure diff computation, LCS token comparison, and immutable path revert utilities shared across Keep UI.
+---
+
+The **Diff Engine** (`@/lib/diff`) powers both [Animated Diff](/docs/components/animated-diff) and [Change Review Bar](/docs/components/change-review-bar). It installs automatically whenever you add either component, and you can call its helpers directly for custom tables, audit logs, or form state tools.
+
+## Usage
+
+### Compute structured field diffs
+
+```ts
+import { computeDiffEntries } from "@/lib/diff";
+
+const { entries } = computeDiffEntries(
+  { plan: "Pro", billing: { terms: "Net 15" }, seats: 12 },
+  { plan: "Team", billing: { terms: "Net 30" }, seats: 18 },
+);
+// entries -> modified fields with beforeValue, afterValue, beforeText, afterText
+```
+
+### Diff words, characters, or lines
+
+```ts
+import { diffTokens } from "@/lib/diff";
+
+const chunks = diffTokens(
+  "Payment terms: Net 15",
+  "Payment terms: Net 30",
+  "word",
+);
+// [{ kind: "equal", value: "Payment terms: Net " }, { kind: "removed", value: "15" }, { kind: "added", value: "30" }]
+```
+
+### Revert a single nested path
+
+```ts
+import { revertDiffPath } from "@/lib/diff";
+
+const nextDraft = revertDiffPath(baseline, draft, "billing.terms");
+```
+
+## API Reference
+
+| Export | Signature | Description |
+| --- | --- | --- |
+| `computeDiffEntries` | `(before, after, formatValue?) => { structured, isMultilineString, entries }` | Compares scalars, multiline strings, nested plain objects, and arrays into `DiffEntry[]`. |
+| `diffTokens` | `(beforeText, afterText, granularity) => TokenChunk[]` | Computes minimal `"word"`, `"char"`, or `"line"` diffs using LCS with common prefix/suffix trimming. |
+| `revertDiffPath` | `(before, after, path) => T` | Immutably restores a single dot/bracket path on `after` from `before`, cloning `Date` objects and removing appended array items. |
+| `scalarEqual` | `(a, b) => boolean` | Safely checks equality across `NaN`, `-0`, and `Date` instances. |
+| `formatScalar` | `(value, key?, formatValue?) => string` | Formats primitives, `null`, `undefined`, `Date` ISO strings, and `[Circular]` guards consistently. |

@@ -131,6 +131,43 @@ describe("AnimatedDiff", () => {
     expect(screen.getByText("After")).toBeInTheDocument();
   });
 
+  it("does not pulse when re-rendered with structurally equal object references", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(
+      <AnimatedDiff
+        before={{ tier: "Pro", seats: 12 }}
+        after={{ tier: "Team", seats: 18 }}
+      />,
+    );
+    const region = screen.getByRole("region");
+    expect(region).toHaveAttribute("data-animating", "false");
+
+    rerender(
+      <AnimatedDiff
+        before={{ tier: "Pro", seats: 12 }}
+        after={{ tier: "Team", seats: 18 }}
+      />,
+    );
+    expect(region).toHaveAttribute("data-animating", "false");
+  });
+
+  it("highlights changed words inside structured object string fields and split views", () => {
+    render(
+      <AnimatedDiff
+        before={{ policy: "Auto-archive stale drafts after 14 days" }}
+        after={{ policy: "Auto-archive stale drafts after 30 days" }}
+        showModeToggle
+      />,
+    );
+
+    expect(screen.getByText("14", { selector: "del" })).toBeInTheDocument();
+    expect(screen.getByText("30", { selector: "ins" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Split" }));
+    expect(screen.getByText("14", { selector: "del" })).toBeInTheDocument();
+    expect(screen.getByText("30", { selector: "ins" })).toBeInTheDocument();
+  });
+
   it("cleans up highlight timers on rapid prop updates and unmount", () => {
     vi.useFakeTimers();
     const clearSpy = vi.spyOn(globalThis, "clearTimeout");

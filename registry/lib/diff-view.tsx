@@ -11,9 +11,26 @@ import {
   type AnimatedDiffProps,
   type DiffEntry,
   type DiffGranularity,
-  type DiffInput,
   type ResolvedDiffViewMode,
 } from "@/lib/diff";
+
+function buildDiffSignature(
+  before: unknown,
+  after: unknown,
+  structured: boolean,
+  isMultilineString: boolean,
+  entries: DiffEntry[],
+  beforeText: string,
+  afterText: string,
+): string {
+  if (!structured && !isMultilineString) {
+    const equal = scalarEqual(before, after);
+    return `scalar:${typeof before}:${beforeText}->${typeof after}:${afterText}:${equal ? "1" : "0"}`;
+  }
+  return entries
+    .map((entry) => `${entry.key}:${entry.kind}:${entry.beforeText}->${entry.afterText}`)
+    .join("|");
+}
 
 export function useAnimatedDiffModel({
   before,
@@ -21,6 +38,7 @@ export function useAnimatedDiffModel({
   mode = "auto",
   defaultMode,
   animate = true,
+  showUnchanged = false,
   labels,
   formatValue,
   onModeChange,
@@ -31,6 +49,7 @@ export function useAnimatedDiffModel({
   | "mode"
   | "defaultMode"
   | "animate"
+  | "showUnchanged"
   | "labels"
   | "formatValue"
   | "onModeChange"
@@ -48,24 +67,51 @@ export function useAnimatedDiffModel({
   const autoResolved: ResolvedDiffViewMode =
     structured || isMultilineString ? "unified" : "inline";
 
-  const [internalMode, setInternalMode] = React.useState<ResolvedDiffViewMode>(
-    defaultMode ?? autoResolved,
-  );
+  const [pickedMode, setPickedMode] = React.useState<
+    ResolvedDiffViewMode | undefined
+  >(defaultMode);
   const activeMode: ResolvedDiffViewMode =
-    mode === "auto" ? internalMode : mode;
+    mode === "auto" ? (pickedMode ?? autoResolved) : mode;
 
-  const [prevInputs, setPrevInputs] = React.useState<{
-    before: DiffInput;
-    after: DiffInput;
-  }>({ before, after });
+  const [unchangedOpen, setUnchangedOpen] = React.useState(showUnchanged);
+  const [prevShowUnchanged, setPrevShowUnchanged] =
+    React.useState(showUnchanged);
+  if (prevShowUnchanged !== showUnchanged) {
+    setPrevShowUnchanged(showUnchanged);
+    setUnchangedOpen(showUnchanged);
+  }
+
+  const scalarBeforeText = formatScalar(before, undefined, formatValue);
+  const scalarAfterText = formatScalar(after, undefined, formatValue);
+
+  const signature = React.useMemo(
+    () =>
+      buildDiffSignature(
+        before,
+        after,
+        structured,
+        isMultilineString,
+        entries,
+        scalarBeforeText,
+        scalarAfterText,
+      ),
+    [
+      after,
+      before,
+      entries,
+      isMultilineString,
+      scalarAfterText,
+      scalarBeforeText,
+      structured,
+    ],
+  );
+
+  const [prevSignature, setPrevSignature] = React.useState(signature);
   const [pulseToken, setPulseToken] = React.useState(0);
   const [animating, setAnimating] = React.useState(false);
 
-  if (
-    !scalarEqual(prevInputs.before, before) ||
-    !scalarEqual(prevInputs.after, after)
-  ) {
-    setPrevInputs({ before, after });
+  if (prevSignature !== signature) {
+    setPrevSignature(signature);
     if (animate) {
       setPulseToken((token) => token + 1);
       setAnimating(true);
@@ -92,7 +138,7 @@ export function useAnimatedDiffModel({
 
   function selectMode(picked: ResolvedDiffViewMode | undefined) {
     if (!picked) return;
-    setInternalMode(picked);
+    setPickedMode(picked);
     onModeChange?.(picked);
   }
 
@@ -105,12 +151,14 @@ export function useAnimatedDiffModel({
     isMultilineString,
     activeMode,
     animating,
+    unchangedOpen,
+    setUnchangedOpen,
     changedEntries,
     unchangedEntries,
     hasNoChanges,
     selectMode,
-    scalarBeforeText: formatScalar(before, undefined, formatValue),
-    scalarAfterText: formatScalar(after, undefined, formatValue),
+    scalarBeforeText,
+    scalarAfterText,
     isStringScalar:
       typeof before === "string" &&
       typeof after === "string" &&
@@ -171,6 +219,72 @@ function InlineTokens({
   );
 }
 
+function SingleSideTokens({
+  side,
+  beforeText,
+  afterText,
+  granularity,
+  animating,
+}: {
+  side: "before" | "after";
+  beforeText: string;
+  afterText: string;
+  granularity: DiffGranularity;
+  animating: boolean;
+}) {
+  const chunks = React.useMemo(
+    () => diffTokens(beforeText, afterText, granularity),
+    [afterText, beforeText, granularity],
+  );
+
+  return (
+    <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-0.5 [overflow-wrap:anywhere]">
+      {chunks.map((chunk, idx) => {
+        if (chunk.kind === "equal") {
+          return <span key={idx}>{chunk.value}</span>;
+        }
+        if (side === "before" && chunk.kind === "removed") {
+          return (
+            <del
+              key={idx}
+              className={cn(
+                "rounded bg-red-500/15 px-1 text-red-800 line-through decoration-red-500/70 transition-colors duration-200 [overflow-wrap:anywhere] motion-reduce:transition-none dark:text-red-300",
+                animating && "ring-1 ring-red-500/40",
+              )}
+            >
+              <span className="sr-only">Removed: </span>
+              {chunk.value}
+            </del>
+          );
+        }
+        if (side === "after" && chunk.kind === "added") {
+          return (
+            <ins
+              key={idx}
+              className={cn(
+                "rounded bg-emerald-500/15 px-1 text-emerald-900 no-underline transition-colors duration-200 [overflow-wrap:anywhere] motion-reduce:transition-none dark:text-emerald-300",
+                animating && "ring-1 ring-emerald-500/40",
+              )}
+            >
+              <span className="sr-only">Added: </span>
+              {chunk.value}
+            </ins>
+          );
+        }
+        return null;
+      })}
+    </span>
+  );
+}
+
+function isModifiedStringEntry(entry: DiffEntry): boolean {
+  return (
+    entry.kind === "modified" &&
+    typeof entry.beforeValue === "string" &&
+    typeof entry.afterValue === "string"
+  );
+}
+
 export function AnimatedDiffScalarAndEntries({
   model,
   granularity,
@@ -194,19 +308,43 @@ export function AnimatedDiffScalarAndEntries({
             <p className="text-[11px] font-medium text-muted-foreground">
               {model.beforeLabel}
             </p>
-            <del className="mt-1 block font-mono text-xs text-red-800 line-through [overflow-wrap:anywhere] dark:text-red-300">
-              <span className="sr-only">Removed: </span>
-              {model.scalarBeforeText}
-            </del>
+            {model.isStringScalar ? (
+              <div className="mt-1 font-mono text-xs text-muted-foreground">
+                <SingleSideTokens
+                  side="before"
+                  beforeText={model.scalarBeforeText}
+                  afterText={model.scalarAfterText}
+                  granularity={granularity}
+                  animating={model.animating}
+                />
+              </div>
+            ) : (
+              <del className="mt-1 block font-mono text-xs text-red-800 line-through [overflow-wrap:anywhere] dark:text-red-300">
+                <span className="sr-only">Removed: </span>
+                {model.scalarBeforeText}
+              </del>
+            )}
           </div>
           <div className="min-w-0 rounded-lg border bg-background p-2.5">
             <p className="text-[11px] font-medium text-muted-foreground">
               {model.afterLabel}
             </p>
-            <ins className="mt-1 block font-mono text-xs text-emerald-900 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
-              <span className="sr-only">Added: </span>
-              {model.scalarAfterText}
-            </ins>
+            {model.isStringScalar ? (
+              <div className="mt-1 font-mono text-xs text-foreground">
+                <SingleSideTokens
+                  side="after"
+                  beforeText={model.scalarBeforeText}
+                  afterText={model.scalarAfterText}
+                  granularity={granularity}
+                  animating={model.animating}
+                />
+              </div>
+            ) : (
+              <ins className="mt-1 block font-mono text-xs text-emerald-900 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
+                <span className="sr-only">Added: </span>
+                {model.scalarAfterText}
+              </ins>
+            )}
           </div>
         </div>
       );
@@ -217,17 +355,41 @@ export function AnimatedDiffScalarAndEntries({
         <div className="space-y-1.5 font-mono text-xs">
           <div className="flex items-start gap-2 rounded-md border border-red-500/25 bg-red-500/10 px-2.5 py-1.5 text-red-800 dark:text-red-300">
             <Minus className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            <del className="min-w-0 line-through [overflow-wrap:anywhere]">
-              <span className="sr-only">Removed: </span>
-              {model.scalarBeforeText}
-            </del>
+            {model.isStringScalar ? (
+              <div className="min-w-0 text-foreground/85">
+                <SingleSideTokens
+                  side="before"
+                  beforeText={model.scalarBeforeText}
+                  afterText={model.scalarAfterText}
+                  granularity={granularity}
+                  animating={model.animating}
+                />
+              </div>
+            ) : (
+              <del className="min-w-0 line-through [overflow-wrap:anywhere]">
+                <span className="sr-only">Removed: </span>
+                {model.scalarBeforeText}
+              </del>
+            )}
           </div>
           <div className="flex items-start gap-2 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1.5 text-emerald-900 dark:text-emerald-300">
             <Plus className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            <ins className="min-w-0 no-underline [overflow-wrap:anywhere]">
-              <span className="sr-only">Added: </span>
-              {model.scalarAfterText}
-            </ins>
+            {model.isStringScalar ? (
+              <div className="min-w-0 text-foreground">
+                <SingleSideTokens
+                  side="after"
+                  beforeText={model.scalarBeforeText}
+                  afterText={model.scalarAfterText}
+                  granularity={granularity}
+                  animating={model.animating}
+                />
+              </div>
+            ) : (
+              <ins className="min-w-0 no-underline [overflow-wrap:anywhere]">
+                <span className="sr-only">Added: </span>
+                {model.scalarAfterText}
+              </ins>
+            )}
           </div>
         </div>
       );
@@ -291,6 +453,16 @@ export function AnimatedDiffScalarAndEntries({
                 </span>
                 {entry.kind === "added" ? (
                   <span className="font-mono text-muted-foreground">—</span>
+                ) : isModifiedStringEntry(entry) ? (
+                  <div className="mt-0.5 font-mono text-muted-foreground">
+                    <SingleSideTokens
+                      side="before"
+                      beforeText={entry.beforeText}
+                      afterText={entry.afterText}
+                      granularity={granularity}
+                      animating={model.animating}
+                    />
+                  </div>
                 ) : (
                   <del className="mt-0.5 block font-mono text-red-800 line-through [overflow-wrap:anywhere] dark:text-red-300">
                     <span className="sr-only">Removed: </span>
@@ -314,6 +486,16 @@ export function AnimatedDiffScalarAndEntries({
                 </span>
                 {entry.kind === "removed" ? (
                   <span className="font-mono text-muted-foreground">—</span>
+                ) : isModifiedStringEntry(entry) ? (
+                  <div className="mt-0.5 font-mono text-foreground">
+                    <SingleSideTokens
+                      side="after"
+                      beforeText={entry.beforeText}
+                      afterText={entry.afterText}
+                      granularity={granularity}
+                      animating={model.animating}
+                    />
+                  </div>
                 ) : (
                   <ins className="mt-0.5 block font-mono text-emerald-900 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
                     <span className="sr-only">Added: </span>
@@ -344,25 +526,39 @@ export function AnimatedDiffScalarAndEntries({
               </div>
 
               {model.activeMode === "inline" ? (
-                <div className="mt-1.5 flex flex-wrap items-baseline gap-2 font-mono text-xs">
-                  {entry.kind !== "added" ? (
-                    <del className="rounded bg-red-500/15 px-1 text-red-800 line-through [overflow-wrap:anywhere] dark:text-red-300">
-                      <span className="sr-only">Removed: </span>
-                      {entry.beforeText}
-                    </del>
-                  ) : null}
-                  {entry.kind === "modified" ? (
-                    <span className="text-muted-foreground" aria-hidden="true">
-                      →
-                    </span>
-                  ) : null}
-                  {entry.kind !== "removed" ? (
-                    <ins className="rounded bg-emerald-500/15 px-1 text-emerald-900 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
-                      <span className="sr-only">Added: </span>
-                      {entry.afterText}
-                    </ins>
-                  ) : null}
-                </div>
+                isModifiedStringEntry(entry) ? (
+                  <div className="mt-1.5 font-mono text-xs">
+                    <InlineTokens
+                      beforeText={entry.beforeText}
+                      afterText={entry.afterText}
+                      granularity={granularity}
+                      animating={model.animating}
+                    />
+                  </div>
+                ) : (
+                  <div className="mt-1.5 flex flex-wrap items-baseline gap-2 font-mono text-xs">
+                    {entry.kind !== "added" ? (
+                      <del className="rounded bg-red-500/15 px-1 text-red-800 line-through [overflow-wrap:anywhere] dark:text-red-300">
+                        <span className="sr-only">Removed: </span>
+                        {entry.beforeText}
+                      </del>
+                    ) : null}
+                    {entry.kind === "modified" ? (
+                      <span
+                        className="text-muted-foreground"
+                        aria-hidden="true"
+                      >
+                        →
+                      </span>
+                    ) : null}
+                    {entry.kind !== "removed" ? (
+                      <ins className="rounded bg-emerald-500/15 px-1 text-emerald-900 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
+                        <span className="sr-only">Added: </span>
+                        {entry.afterText}
+                      </ins>
+                    ) : null}
+                  </div>
+                )
               ) : (
                 <div className="mt-1.5 space-y-1 font-mono text-xs">
                   {entry.kind !== "added" ? (
@@ -371,10 +567,22 @@ export function AnimatedDiffScalarAndEntries({
                         className="mt-0.5 size-3 shrink-0"
                         aria-hidden="true"
                       />
-                      <del className="min-w-0 line-through [overflow-wrap:anywhere]">
-                        <span className="sr-only">Removed: </span>
-                        {entry.beforeText}
-                      </del>
+                      {isModifiedStringEntry(entry) ? (
+                        <div className="min-w-0 text-foreground/85">
+                          <SingleSideTokens
+                            side="before"
+                            beforeText={entry.beforeText}
+                            afterText={entry.afterText}
+                            granularity={granularity}
+                            animating={model.animating}
+                          />
+                        </div>
+                      ) : (
+                        <del className="min-w-0 line-through [overflow-wrap:anywhere]">
+                          <span className="sr-only">Removed: </span>
+                          {entry.beforeText}
+                        </del>
+                      )}
                     </div>
                   ) : null}
                   {entry.kind !== "removed" ? (
@@ -383,10 +591,22 @@ export function AnimatedDiffScalarAndEntries({
                         className="mt-0.5 size-3 shrink-0"
                         aria-hidden="true"
                       />
-                      <ins className="min-w-0 no-underline [overflow-wrap:anywhere]">
-                        <span className="sr-only">Added: </span>
-                        {entry.afterText}
-                      </ins>
+                      {isModifiedStringEntry(entry) ? (
+                        <div className="min-w-0 text-foreground">
+                          <SingleSideTokens
+                            side="after"
+                            beforeText={entry.beforeText}
+                            afterText={entry.afterText}
+                            granularity={granularity}
+                            animating={model.animating}
+                          />
+                        </div>
+                      ) : (
+                        <ins className="min-w-0 no-underline [overflow-wrap:anywhere]">
+                          <span className="sr-only">Added: </span>
+                          {entry.afterText}
+                        </ins>
+                      )}
                     </div>
                   ) : null}
                 </div>

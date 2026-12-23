@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { registryCatalog } from "@/lib/site";
+import {
+  registryCatalog,
+  utilitiesCatalog,
+  type RegistryCatalogItem,
+} from "@/lib/site";
 
-export function ComponentsDirectory() {
-  const items = [...registryCatalog].sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
+function CatalogGrid({ items }: { items: RegistryCatalogItem[] }) {
+  const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <div className="not-prose my-6 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
+      {sorted.map((item) => (
         <Link
           key={item.slug}
           href={item.docsPath}
@@ -17,7 +19,7 @@ export function ComponentsDirectory() {
           <span className="underline-offset-4 group-hover:underline">
             {item.name}
           </span>
-          {item.slug === "animated-diff" ? (
+          {item.isNew ? (
             <span
               className="size-1.5 rounded-full bg-sky-500"
               title="New"
@@ -28,4 +30,12 @@ export function ComponentsDirectory() {
       ))}
     </div>
   );
+}
+
+export function ComponentsDirectory() {
+  return <CatalogGrid items={registryCatalog} />;
+}
+
+export function UtilitiesDirectory() {
+  return <CatalogGrid items={utilitiesCatalog} />;
 }

@@ -15,9 +15,25 @@ import { PrimitiveTabs } from "@/components/component-doc-provider";
 
 <ComponentInstall componentName="change-review-bar" />
 
-## Usage
+## Layout
 
-### Form draft with per-field revert and async save
+```tsx
+import { ChangeReviewBar } from "@/components/change-review-bar";
+
+<ChangeReviewBar
+  before={savedState}
+  after={draftState}
+  onRevertField={(_key, _beforeVal, nextAfter) => setDraftState(nextAfter)}
+  onDiscard={setDraftState}
+  onSave={handleSave}
+/>
+```
+
+## Examples
+
+### Settings form with per-field revert
+
+Give users a single place to inspect every modified nested field (`billing.terms`), roll back one mistake, or retry a failed save without losing their edits.
 
 ```tsx
 "use client";
@@ -59,7 +75,9 @@ export function BillingReview() {
 }
 ```
 
-### Inline flow bar (hidden when clean)
+### Inline bar hidden when clean
+
+Set `position="inline"` and `hideWhenClean` to embed the bar inside cards or drawers only while pending edits exist.
 
 ```tsx
 <ChangeReviewBar
@@ -98,17 +116,62 @@ export function BillingReview() {
 | `title` | `string` | — | Optional label displayed next to the change count. |
 | `labels` | `ChangeReviewBarLabels` | English defaults | Custom copy for buttons and status text. |
 
-## States
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-status]",
+      value: ["idle", "saving", "saved", "error"],
+    },
+    {
+      title: "[data-position]",
+      value: ["sticky", "inline"],
+    },
+    {
+      title: "Review trigger",
+      value: ["[data-panel-open] (Base UI)", "[data-state] (Radix)", "[data-open] (UI SDK)"],
+    },
+  ]}
+/>
 
-- **Clean:** Displays `"No unsaved changes"` (or returns `null` when `hideWhenClean={true}`).
-- **Dirty:** Shows exact changed count, a collapsible `Review` panel (`before → after`), per-field `Revert`, `Discard`, and `Save changes`.
-- **Saving:** Guards duplicate clicks (`aria-disabled="true"` keeps keyboard focus) and shows a loading indicator while locking destructive revert/discard buttons.
-- **Error:** Preserves every unsaved edit, displays a `role="alert"` banner with error context, and swaps the primary action to `Retry save`.
-- **Saved:** Announces `"Changes saved."` via `aria-live="polite"`, automatically clearing if the user starts editing again.
+## Features
 
-## Accessibility Notes
+### Immutable Per-Field Revert
 
-- Wraps the bar in `role="region"` with `aria-label={title ?? "Pending changes"}`.
-- Press `Escape` anywhere inside the expanded review bar to collapse the diff drawer.
-- Pairs `<del>` and `<ins>` elements with `sr-only` `"Removed: "` / `"Added: "` prefixes and explicit `"Revert <field>"` accessible button names.
-- Available in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with consistent keyboard behavior and `prefers-reduced-motion` support.
+Uses `revertDiffPath` from `@/lib/diff` to restore nested object keys, array indices, appended list entries, and cloned `Date` objects without mutating `before` or unrelated edits in `after`.
+
+### Non-Destructive Error Recovery
+
+If `onSave` rejects, every edited field stays intact, an accessible `role="alert"` banner shows why saving failed, and the primary action swaps to `Retry save`.
+
+### Double-Click & Edit Safety
+
+Prevents concurrent saves while keeping keyboard focus with `aria-disabled="true"`, and immediately returns from `"saved"` back to `"idle"` if the user starts editing again.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus between the Review toggle, per-field Revert buttons, Discard, and Save.",
+    },
+    {
+      keys: ["Enter"],
+      description: "Toggles the diff drawer or activates the focused Revert / Discard / Save action.",
+    },
+    {
+      keys: ["Space"],
+      description: "Activates the focused Review toggle or action button.",
+    },
+    {
+      keys: ["Escape"],
+      description: "Collapses the expanded diff review drawer when focus is inside the bar.",
+    },
+  ]}
+/>
+
+- Wraps the bar in `role="region"` (`aria-label={title ?? "Pending changes"}`) and gives every revert button an explicit accessible label (`"Revert <field>"`).
+- Pairs `<del>` and `<ins>` diff chips with `sr-only` `"Removed: "` / `"Added: "` cues and announces save results via `aria-live="polite"`.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`).

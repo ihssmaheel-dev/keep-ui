@@ -56,6 +56,7 @@ export function AnimatedDiff({
     mode,
     defaultMode,
     animate,
+    showUnchanged,
     labels,
     formatValue,
     onModeChange,
@@ -118,8 +119,11 @@ export function AnimatedDiff({
           model={model}
           granularity={granularity}
           renderUnchanged={(unchangedEntries) => (
-            <Collapsible.Root defaultOpen={showUnchanged}>
-              <Collapsible.Trigger className="group inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            <Collapsible.Root
+              open={model.unchangedOpen}
+              onOpenChange={model.setUnchangedOpen}
+            >
+              <Collapsible.Trigger className="group inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1 text-xs text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none">
                 <ChevronDown
                   className="size-3.5 transition-transform duration-150 group-data-[panel-open]:rotate-180 motion-reduce:transition-none"
                   aria-hidden="true"
@@ -128,7 +132,7 @@ export function AnimatedDiff({
                   {unchangedEntries.length} {model.unchangedLabel}
                 </span>
               </Collapsible.Trigger>
-              <Collapsible.Panel>
+              <Collapsible.Panel className="transition-opacity duration-150 motion-reduce:transition-none">
                 <UnchangedRowsList entries={unchangedEntries} />
               </Collapsible.Panel>
             </Collapsible.Root>

@@ -157,7 +157,7 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     await page.getByRole("tab", { name: "UI SDK" }).click();
     await expect(page.getByText(/copy-button-ui-sdk\.json/)).toBeVisible();
     await page.getByRole("tab", { name: "Base UI" }).click();
-    await expect(page.getByText(/copy-button\.json/)).toBeVisible();
+    await expect(page.getByText(/copy-button\.json/).first()).toBeVisible();
 
     await page.keyboard.press("Control+k");
     const searchBox = page.locator("input[placeholder*='Search']").last();
@@ -189,13 +189,32 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     expect(docAxe.violations).toEqual([]);
   });
 
-  test("changelog page renders release notes cleanly", async ({ page }) => {
+  test("changelog and utilities pages render cleanly", async ({ page }) => {
     await page.goto("/docs/changelog");
     await expect(
       page.getByRole("heading", { name: "Changelog", level: 1 }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: /Animated Diff/i }),
+      page.getByRole("heading", {
+        name: /Animated Diff and Copy Button Polish/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Change Review Bar/i }),
+    ).toBeVisible();
+    const changelogAxe = await new AxeBuilder({ page }).analyze();
+    expect(changelogAxe.violations).toEqual([]);
+
+    await page.goto("/docs/utilities");
+    await expect(
+      page.getByRole("heading", { name: "Utilities", level: 1 }),
+    ).toBeVisible();
+    await page
+      .locator("#nd-page")
+      .getByRole("link", { name: /Diff Engine/i })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Diff Engine", level: 1 }),
     ).toBeVisible();
   });
 
