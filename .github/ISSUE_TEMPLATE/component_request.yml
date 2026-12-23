@@ -1,0 +1,26 @@
+name: Component or feature request
+description: Propose a new component, variant, or enhancement for Keep UI
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What moment causes users to lose work, context, trust, or time?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed component or API
+      description: Describe the component behavior, key props/callbacks, and expected states (loading, empty, error, success).
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Registry fit
+      options:
+        - label: Works purely via props and callbacks (no required backend, database, or AI key)
+        - label: Supports Base UI, Radix UI, and UI SDK variants cleanly

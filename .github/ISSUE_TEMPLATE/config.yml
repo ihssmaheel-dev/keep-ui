@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/ihssmaheel-dev/keep-ui/security/advisories/new
+    about: Please report security issues privately instead of opening a public issue.
+  - name: Documentation
+    url: https://github.com/ihssmaheel-dev/keep-ui#readme
+    about: Check setup, component variants, and registry build instructions.

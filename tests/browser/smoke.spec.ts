@@ -236,6 +236,15 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     const sitemapRes = await request.get("/sitemap.xml");
     expect(sitemapRes.status()).toBe(200);
 
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain("Sitemap:");
+
+    const manifestRes = await request.get("/manifest.webmanifest");
+    expect(manifestRes.status()).toBe(200);
+    const manifestJson = await manifestRes.json();
+    expect(manifestJson.name).toBe("Keep UI");
+
     const notFoundRes = await page.goto("/this-page-does-not-exist");
     expect(notFoundRes?.status()).toBe(404);
     await expect(
