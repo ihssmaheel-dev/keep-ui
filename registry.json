@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "keep-ui",
+  "homepage": "https://example.com",
+  "items": [
+    {
+      "name": "animated-diff",
+      "type": "registry:component",
+      "title": "Animated Diff (Base UI)",
+      "description": "Visualizes before and after values with meaningful CSS transitions and accessible diff cues.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/diff-view.tsx",
+          "type": "registry:lib",
+          "target": "lib/diff-view.tsx"
+        },
+        {
+          "path": "registry/components/animated-diff.tsx",
+          "type": "registry:component",
+          "target": "components/animated-diff.tsx"
+        }
+      ]
+    },
+    {
+      "name": "animated-diff-radix",
+      "type": "registry:component",
+      "title": "Animated Diff (Radix UI)",
+      "description": "Radix UI variant of Animated Diff.",
+      "dependencies": ["radix-ui", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/diff-view.tsx",
+          "type": "registry:lib",
+          "target": "lib/diff-view.tsx"
+        },
+        {
+          "path": "registry/components/radix/animated-diff.tsx",
+          "type": "registry:component",
+          "target": "components/animated-diff.tsx"
+        }
+      ]
+    },
+    {
+      "name": "animated-diff-ui-sdk",
+      "type": "registry:component",
+      "title": "Animated Diff (UI SDK)",
+      "description": "UI SDK variant of Animated Diff.",
+      "dependencies": ["@ui-sdk/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/diff-view.tsx",
+          "type": "registry:lib",
+          "target": "lib/diff-view.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/animated-diff.tsx",
+          "type": "registry:component",
+          "target": "components/animated-diff.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:component",
+      "title": "Copy Button (Base UI)",
+      "description": "Accessible one-click copy trigger with loading, copied, and recoverable error feedback.",
+      "dependencies": ["lucide-react"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/hooks/use-copy-action.ts",
+          "type": "registry:hook",
+          "target": "hooks/use-copy-action.ts"
+        },
+        {
+          "path": "registry/components/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/copy-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copy-button-radix",
+      "type": "registry:component",
+      "title": "Copy Button (Radix UI)",
+      "description": "Radix UI variant of Copy Button.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/hooks/use-copy-action.ts",
+          "type": "registry:hook",
+          "target": "hooks/use-copy-action.ts"
+        },
+        {
+          "path": "registry/components/radix/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/copy-button.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copy-button-ui-sdk",
+      "type": "registry:component",
+      "title": "Copy Button (UI SDK)",
+      "description": "UI SDK variant of Copy Button.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/hooks/use-copy-action.ts",
+          "type": "registry:hook",
+          "target": "hooks/use-copy-action.ts"
+        },
+        {
+          "path": "registry/components/ui-sdk/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/copy-button.tsx"
+        }
+      ]
+    }
+  ]
+}

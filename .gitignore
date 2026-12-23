@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+/.tmp-install-test/
 
 # next.js
 /.next/

@@ -1,0 +1,62 @@
+---
+title: Copy Button
+description: Accessible one-click copy trigger with loading, copied, and recoverable error feedback.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { CopyButtonPreview } from "@/components/copy-button-preview";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+
+<PrimitiveTabs />
+
+<CopyButtonPreview />
+
+## Installation
+
+<ComponentInstall componentName="copy-button" />
+
+## Usage
+
+```tsx
+import { CopyButton } from "@/components/copy-button";
+
+export function InvoiceHeader() {
+  return (
+    <CopyButton
+      value="INV-2026-0842"
+      label="Copy ID"
+      copiedLabel="Copied ID"
+    />
+  );
+}
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Text written to the clipboard on activation. |
+| `label` | `string` | `"Copy"` | Idle button label. |
+| `copiedLabel` | `string` | `"Copied"` | Label shown after copy succeeds. |
+| `errorLabel` | `string` | `"Copy failed"` | Label shown when copy throws or clipboard is blocked. |
+| `resetDelayMs` | `number` | `2000` | Time before copied or error state returns to idle. |
+| `onCopy` | `(value: string) => void \| Promise<void>` | `navigator.clipboard.writeText` | Custom copy handler. |
+| `onCopySuccess` | `(value: string) => void` | — | Callback fired after copy succeeds. |
+| `onCopyError` | `(error: unknown) => void` | — | Callback fired if copy fails. |
+| `status` | `"idle" \| "copying" \| "copied" \| "error"` | — | Optional controlled status override. |
+
+## States
+
+- **Idle:** Shows copy icon and `label`.
+- **Copying:** Disables repeated activation while an async `onCopy` handler is running.
+- **Copied:** Shows check icon and `copiedLabel`, then resets after `resetDelayMs`.
+- **Error:** Switches to destructive outline styling and `errorLabel` so failures remain visible.
+
+## Accessibility Notes
+
+- Available in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with keyboard activation (`Enter` / `Space`) and `focus-visible` ring.
+- Announces completion or failure via an `sr-only` `role="status"` (`aria-live="polite"`) region.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`, `motion-reduce:animate-none`).
+- Cleans up reset timers on unmount to prevent state updates on unmounted components.

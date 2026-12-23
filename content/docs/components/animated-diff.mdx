@@ -1,0 +1,88 @@
+---
+title: Animated Diff
+description: Visualizes before and after values for scalars, text, and nested objects with restrained CSS motion and accessible diff cues.
+---
+
+import { AnimatedDiffPreview } from "@/components/animated-diff-preview";
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+
+<PrimitiveTabs />
+
+<AnimatedDiffPreview />
+
+## Installation
+
+<ComponentInstall componentName="animated-diff" />
+
+## Usage
+
+### Scalar or formatted currency
+
+```tsx
+import { AnimatedDiff } from "@/components/animated-diff";
+
+export function TotalDiff() {
+  return (
+    <AnimatedDiff
+      before={940}
+      after={1426}
+      formatValue={(value) => `$${value}`}
+    />
+  );
+}
+```
+
+### Inline text diff
+
+```tsx
+<AnimatedDiff
+  before="Payment terms: Net 15 on standard plans"
+  after="Payment terms: Net 30 on Team plans"
+  granularity="word"
+/>
+```
+
+### Structured object with mode toggle
+
+```tsx
+<AnimatedDiff
+  title="INV-2026-0842"
+  before={{ tier: "Pro", seats: 12, billing: { terms: "Net 15" } }}
+  after={{ tier: "Team", seats: 18, billing: { terms: "Net 30" } }}
+  showModeToggle
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `before` | `DiffInput` | — | Previous scalar, `Date`, string, array, or plain object. |
+| `after` | `DiffInput` | — | Current or proposed value. |
+| `mode` | `"auto" \| "inline" \| "unified" \| "split"` | `"auto"` | Picks `inline` for single-line scalars/strings and `unified` for objects or multi-line strings. |
+| `defaultMode` | `"inline" \| "unified" \| "split"` | auto-resolved | Initial mode when `mode="auto"` or `showModeToggle` is enabled. |
+| `showModeToggle` | `boolean` | `false` | Renders a ToggleGroup to switch between Inline, Unified, and Split views. |
+| `granularity` | `"word" \| "char" \| "line"` | `"word"` | Token granularity for string diffs. |
+| `animate` | `boolean` | `true` | Enables 150–250 ms CSS highlight transitions on updates (disabled automatically when reduced motion is preferred). |
+| `showUnchanged` | `boolean` | `false` | Expands unchanged rows/lines initially instead of collapsing them. |
+| `labels` | `{ before?: string; after?: string; unchanged?: string; noChanges?: string }` | English defaults | Custom labels for panes and empty/unchanged states. |
+| `formatValue` | `(value: unknown, key?: string) => string` | — | Custom formatter applied to scalars and object fields. |
+| `onModeChange` | `(mode: "inline" \| "unified" \| "split") => void` | — | Callback fired when the user switches view modes. |
+| `title` | `string` | — | Optional header title and accessible region label. |
+
+## States
+
+- **No changes:** Displays `"No changes"` cleanly when `before` and `after` are equal (including `NaN`, `-0`, and equal `Date` instances).
+- **Added / Removed / Modified:** Pairs color tokens with semantic `<ins>` / `<del>` tags and `+` / `-` / `→` indicators.
+- **Unchanged rows collapsed:** Structured and multi-line diffs collapse unchanged fields behind a `Collapsible` trigger.
+- **320px responsive:** `split` view stacks vertically below `sm`, and long unbroken tokens wrap cleanly with `[overflow-wrap:anywhere]`.
+
+## Accessibility Notes
+
+- Renders inside `role="region"` with an accessible label (`title ?? "Changes"`).
+- Provides `sr-only` `"Removed: "` / `"Added: "` / `"Previous value: "` / `"New value: "` prefixes so screen readers do not rely on color or strikethrough styling alone.
+- Available in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with consistent keyboard navigation and `focus-visible` rings.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`) and cleans up highlight timers on rapid updates or unmount.

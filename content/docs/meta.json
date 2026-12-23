@@ -1,0 +1,10 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "index",
+    "components/index",
+    "changelog",
+    "---Components---",
+    "...components"
+  ]
+}
