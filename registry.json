@@ -132,6 +132,79 @@
           "target": "components/copy-button.tsx"
         }
       ]
+    },
+    {
+      "name": "change-review-bar",
+      "type": "registry:component",
+      "title": "Change Review Bar (Base UI)",
+      "description": "Sticky or inline change review bar showing before/after diffs with per-field revert, discard, and recoverable save handling.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/change-review.tsx",
+          "type": "registry:lib",
+          "target": "lib/change-review.tsx"
+        },
+        {
+          "path": "registry/components/change-review-bar.tsx",
+          "type": "registry:component",
+          "target": "components/change-review-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "change-review-bar-radix",
+      "type": "registry:component",
+      "title": "Change Review Bar (Radix UI)",
+      "description": "Radix UI variant of Change Review Bar.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/change-review.tsx",
+          "type": "registry:lib",
+          "target": "lib/change-review.tsx"
+        },
+        {
+          "path": "registry/components/radix/change-review-bar.tsx",
+          "type": "registry:component",
+          "target": "components/change-review-bar.tsx"
+        }
+      ]
+    },
+    {
+      "name": "change-review-bar-ui-sdk",
+      "type": "registry:component",
+      "title": "Change Review Bar (UI SDK)",
+      "description": "UI SDK variant of Change Review Bar.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/change-review.tsx",
+          "type": "registry:lib",
+          "target": "lib/change-review.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/change-review-bar.tsx",
+          "type": "registry:component",
+          "target": "components/change-review-bar.tsx"
+        }
+      ]
     }
   ]
 }

@@ -10,6 +10,7 @@ An open-source component registry built with React, TypeScript, and Tailwind CSS
 | Component | Description | Base UI | Radix UI | UI SDK |
 | --- | --- | --- | --- | --- |
 | **Animated Diff** | Visualizes before and after values with meaningful CSS transitions and accessible diff cues. | `animated-diff` | `animated-diff-radix` | `animated-diff-ui-sdk` |
+| **Change Review Bar** | Sticky or inline review bar with per-field revert, discard, and recoverable save handling. | `change-review-bar` | `change-review-bar-radix` | `change-review-bar-ui-sdk` |
 | **Copy Button** | Accessible one-click copy trigger with loading, copied, and recoverable error feedback. | `copy-button` | `copy-button-radix` | `copy-button-ui-sdk` |
 
 ## Installation

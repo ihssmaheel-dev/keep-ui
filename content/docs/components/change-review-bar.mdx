@@ -1,0 +1,114 @@
+---
+title: Change Review Bar
+description: Sticky or inline change review bar showing before/after diffs with per-field revert, discard all, and recoverable save handling.
+---
+
+import { ChangeReviewBarPreview } from "@/components/change-review-bar-preview";
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+
+<PrimitiveTabs />
+
+<ChangeReviewBarPreview />
+
+## Installation
+
+<ComponentInstall componentName="change-review-bar" />
+
+## Usage
+
+### Form draft with per-field revert and async save
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { ChangeReviewBar } from "@/components/change-review-bar";
+
+const baseline = {
+  plan: "Pro Monthly",
+  seats: 12,
+  billing: { terms: "Net 15" },
+};
+
+export function BillingReview() {
+  const [saved, setSaved] = React.useState(baseline);
+  const [draft, setDraft] = React.useState({
+    ...baseline,
+    seats: 18,
+    billing: { terms: "Net 30" },
+  });
+
+  return (
+    <ChangeReviewBar
+      before={saved}
+      after={draft}
+      fieldLabels={{
+        plan: "Plan",
+        seats: "Seats",
+        "billing.terms": "Payment terms",
+      }}
+      onRevertField={(_key, _beforeVal, nextAfter) => setDraft(nextAfter)}
+      onDiscard={(orig) => setDraft(orig)}
+      onSave={async (next) => {
+        await saveSettings(next);
+        setSaved(next);
+      }}
+    />
+  );
+}
+```
+
+### Inline flow bar (hidden when clean)
+
+```tsx
+<ChangeReviewBar
+  position="inline"
+  hideWhenClean
+  before={saved}
+  after={draft}
+  onRevertField={(_k, _v, next) => setDraft(next)}
+  onDiscard={setDraft}
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `before` | `T` | — | Committed baseline object or array. |
+| `after` | `T` | — | Current draft snapshot containing unsaved edits. |
+| `fieldLabels` | `Record<string, string>` | — | Optional display names keyed by flattened path (for example `"billing.terms"`). |
+| `formatValue` | `(value: unknown, key?: string) => string` | — | Custom formatter for baseline and draft values. |
+| `onRevertField` | `(key: string, beforeValue: unknown, nextAfter: T) => void` | — | Fires when reverting a single row, including an immutable `nextAfter` draft with that path restored. |
+| `onDiscard` | `(before: T) => void` | — | Fires when discarding all pending changes back to `before`. |
+| `onSave` | `(after: T, changedEntries: DiffEntry[]) => void \| Promise<void>` | — | Async or sync save handler. Rejected promises preserve edits and show a recoverable retry state. |
+| `onSaveSuccess` | `(after: T) => void` | — | Fires after `onSave` resolves. |
+| `onSaveError` | `(error: unknown) => void` | — | Fires if `onSave` throws or rejects. |
+| `position` | `"sticky" \| "inline"` | `"sticky"` | Floats as a sticky bottom bar or flows inline within content. |
+| `expanded` | `boolean` | — | Controlled expanded state for the review drawer. |
+| `defaultExpanded` | `boolean` | `false` | Initial expanded state when uncontrolled. |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Fires when the review drawer opens or closes. |
+| `status` | `"idle" \| "saving" \| "saved" \| "error"` | `"idle"` | Controlled status override. |
+| `errorMessage` | `string` | — | Custom error text shown when saving fails. |
+| `hideWhenClean` | `boolean` | `false` | Hides the bar completely when clean and idle. |
+| `saveResetDelayMs` | `number` | `2500` | Auto-resets `"saved"` state back to `"idle"`; set `0` to keep it visible. |
+| `title` | `string` | — | Optional label displayed next to the change count. |
+| `labels` | `ChangeReviewBarLabels` | English defaults | Custom copy for buttons and status text. |
+
+## States
+
+- **Clean:** Displays `"No unsaved changes"` (or returns `null` when `hideWhenClean={true}`).
+- **Dirty:** Shows exact changed count, a collapsible `Review` panel (`before → after`), per-field `Revert`, `Discard`, and `Save changes`.
+- **Saving:** Guards duplicate clicks (`aria-disabled="true"` keeps keyboard focus) and shows a loading indicator while locking destructive revert/discard buttons.
+- **Error:** Preserves every unsaved edit, displays a `role="alert"` banner with error context, and swaps the primary action to `Retry save`.
+- **Saved:** Announces `"Changes saved."` via `aria-live="polite"`, automatically clearing if the user starts editing again.
+
+## Accessibility Notes
+
+- Wraps the bar in `role="region"` with `aria-label={title ?? "Pending changes"}`.
+- Press `Escape` anywhere inside the expanded review bar to collapse the diff drawer.
+- Pairs `<del>` and `<ins>` elements with `sr-only` `"Removed: "` / `"Added: "` prefixes and explicit `"Revert <field>"` accessible button names.
+- Available in **Base UI** (`@base-ui/react`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react`) variants with consistent keyboard behavior and `prefers-reduced-motion` support.

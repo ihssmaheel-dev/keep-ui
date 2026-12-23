@@ -131,6 +131,20 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     const diffAxe = await new AxeBuilder({ page }).analyze();
     expect(diffAxe.violations).toEqual([]);
 
+    // Test Change Review Bar across variants + axe
+    await page.goto("/docs/components/change-review-bar");
+    await expect(
+      page.getByRole("heading", { name: "Change Review Bar", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/change-review-bar-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/change-review-bar-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/change-review-bar\.json/)).toBeVisible();
+    const reviewBarAxe = await new AxeBuilder({ page }).analyze();
+    expect(reviewBarAxe.violations).toEqual([]);
+
     // Test Copy Button across Base UI, Radix UI, UI SDK + Ctrl+K search
     await page.goto("/docs/components/copy-button");
     await expect(
@@ -211,6 +225,9 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
         "animated-diff",
         "animated-diff-radix",
         "animated-diff-ui-sdk",
+        "change-review-bar",
+        "change-review-bar-radix",
+        "change-review-bar-ui-sdk",
         "copy-button",
         "copy-button-radix",
         "copy-button-ui-sdk",
@@ -221,6 +238,9 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
       "animated-diff",
       "animated-diff-radix",
       "animated-diff-ui-sdk",
+      "change-review-bar",
+      "change-review-bar-radix",
+      "change-review-bar-ui-sdk",
       "copy-button",
       "copy-button-radix",
       "copy-button-ui-sdk",

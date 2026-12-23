@@ -8,6 +8,7 @@ export default defineConfig({
     alias: {
       "@/lib/diff": path.resolve(import.meta.dirname, "registry/lib/diff.ts"),
       "@/lib/diff-view": path.resolve(import.meta.dirname, "registry/lib/diff-view.tsx"),
+      "@/lib/change-review": path.resolve(import.meta.dirname, "registry/lib/change-review.tsx"),
       "@/hooks/use-copy-action": path.resolve(import.meta.dirname, "registry/hooks/use-copy-action.ts"),
       "@": path.resolve(import.meta.dirname, "."),
     },

@@ -21,6 +21,7 @@
     "paths": {
       "@/lib/diff": ["./registry/lib/diff"],
       "@/lib/diff-view": ["./registry/lib/diff-view"],
+      "@/lib/change-review": ["./registry/lib/change-review"],
       "@/hooks/use-copy-action": ["./registry/hooks/use-copy-action"],
       "@/*": ["./*"]
     }

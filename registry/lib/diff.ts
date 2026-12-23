@@ -394,3 +394,137 @@ export function computeDiffEntries(
 
   return { structured: false, isMultilineString: false, entries: [] };
 }
+
+function parsePathSegments(path: string): (string | number)[] {
+  const segments: (string | number)[] = [];
+  const pattern = /([^.[\]]+)|\[(\d+)\]/g;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(path)) !== null) {
+    if (match[1] !== undefined) {
+      segments.push(match[1]);
+    } else if (match[2] !== undefined) {
+      segments.push(Number(match[2]));
+    }
+  }
+  return segments;
+}
+
+function cloneDiffValue(
+  value: unknown,
+  seen = new WeakMap<object, unknown>(),
+): unknown {
+  if (value === null || typeof value !== "object") return value;
+  if (value instanceof Date) return new Date(value.getTime());
+  if (seen.has(value)) return seen.get(value);
+
+  if (Array.isArray(value)) {
+    const arr: unknown[] = [];
+    seen.set(value, arr);
+    for (const item of value) {
+      arr.push(cloneDiffValue(item, seen));
+    }
+    return arr;
+  }
+
+  if (isPlainObject(value)) {
+    const obj: Record<string, unknown> = {};
+    seen.set(value, obj);
+    for (const [k, v] of Object.entries(value)) {
+      obj[k] = cloneDiffValue(v, seen);
+    }
+    return obj;
+  }
+
+  return value;
+}
+
+function getValueAtSegments(
+  root: unknown,
+  segments: (string | number)[],
+): { found: boolean; value: unknown } {
+  let current: unknown = root;
+  for (const segment of segments) {
+    if (current === null || typeof current !== "object") {
+      return { found: false, value: undefined };
+    }
+    if (typeof segment === "number") {
+      if (!Array.isArray(current) || !(segment in current)) {
+        return { found: false, value: undefined };
+      }
+      current = current[segment];
+    } else {
+      if (!isPlainObject(current) || !Object.hasOwn(current, segment)) {
+        return { found: false, value: undefined };
+      }
+      current = current[segment];
+    }
+  }
+  return { found: true, value: current };
+}
+
+function applySegmentRevert(
+  current: unknown,
+  segments: (string | number)[],
+  index: number,
+  hasBefore: boolean,
+  beforeValue: unknown,
+): unknown {
+  const segment = segments[index];
+  const isLast = index === segments.length - 1;
+
+  if (typeof segment === "number") {
+    const base = Array.isArray(current) ? [...current] : [];
+    if (isLast) {
+      if (!hasBefore) {
+        if (segment >= 0 && segment < base.length) {
+          base.splice(segment, 1);
+        }
+        return base;
+      }
+      base[segment] = cloneDiffValue(beforeValue);
+      return base;
+    }
+
+    base[segment] = applySegmentRevert(
+      base[segment],
+      segments,
+      index + 1,
+      hasBefore,
+      beforeValue,
+    );
+    return base;
+  }
+
+  const base = isPlainObject(current) ? { ...current } : {};
+  if (isLast) {
+    if (!hasBefore) {
+      delete base[segment];
+      return base;
+    }
+    base[segment] = cloneDiffValue(beforeValue);
+    return base;
+  }
+
+  base[segment] = applySegmentRevert(
+    base[segment],
+    segments,
+    index + 1,
+    hasBefore,
+    beforeValue,
+  );
+  return base;
+}
+
+/** Immutably restores a flattened diff path on `after` from `before`. */
+export function revertDiffPath<T extends DiffInput>(
+  before: T,
+  after: T,
+  path: string,
+): T {
+  const segments = parsePathSegments(path);
+  if (segments.length === 0) {
+    return cloneDiffValue(before) as T;
+  }
+  const { found, value } = getValueAtSegments(before, segments);
+  return applySegmentRevert(after, segments, 0, found, value) as T;
+}

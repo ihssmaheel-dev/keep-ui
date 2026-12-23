@@ -7,6 +7,7 @@ import { HighlightedCode } from "@/components/highlighted-code";
 import { Button } from "@/components/ui/button";
 import { getInstallCommand, registryCatalog } from "@/lib/site";
 import { AnimatedDiff } from "@/registry/components/animated-diff";
+import { ChangeReviewBar } from "@/registry/components/change-review-bar";
 import { CopyButton } from "@/registry/components/copy-button";
 
 const HERO_REVISIONS = [
@@ -123,7 +124,7 @@ export function HomeHeroShowcase() {
 
 export function HomeBentoCatalog() {
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {registryCatalog.map((item) => (
         <article
           key={item.slug}
@@ -163,6 +164,14 @@ export function HomeBentoCatalog() {
               <AnimatedDiff
                 before="Payment terms: Net 15"
                 after="Payment terms: Net 30"
+              />
+            </div>
+          ) : item.slug === "change-review-bar" ? (
+            <div className="mt-5">
+              <ChangeReviewBar
+                position="inline"
+                before={{ seats: 12, terms: "Net 15" }}
+                after={{ seats: 18, terms: "Net 30" }}
               />
             </div>
           ) : (

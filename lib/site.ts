@@ -10,7 +10,7 @@ export const siteConfig = {
   githubUrl: "https://github.com/ihssmaheel-dev/keep-ui",
 } as const;
 
-export type ChangeGroup = "See changes" | "Utilities";
+export type ChangeGroup = "See changes" | "Control changes" | "Utilities";
 
 export interface RegistryCatalogItem {
   slug: string;
@@ -28,6 +28,14 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Visualizes before and after values with meaningful transitions and accessible diff cues.",
     group: "See changes",
     docsPath: "/docs/components/animated-diff",
+  },
+  {
+    slug: "change-review-bar",
+    name: "Change Review Bar",
+    description:
+      "Sticky or inline review bar with per-field revert, discard, and recoverable save handling.",
+    group: "Control changes",
+    docsPath: "/docs/components/change-review-bar",
   },
   {
     slug: "copy-button",
