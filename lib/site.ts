@@ -10,7 +10,11 @@ export const siteConfig = {
   githubUrl: "https://github.com/ihssmaheel-dev/keep-ui",
 } as const;
 
-export type ChangeGroup = "See changes" | "Control changes" | "Utilities";
+export type ChangeGroup =
+  | "See changes"
+  | "Control changes"
+  | "Travel through changes"
+  | "Utilities";
 
 export interface RegistryCatalogItem {
   slug: string;
@@ -37,6 +41,14 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Sticky or inline review bar with per-field revert, discard, and recoverable save handling.",
     group: "Control changes",
     docsPath: "/docs/components/change-review-bar",
+  },
+  {
+    slug: "history-scrubber",
+    name: "History Scrubber",
+    description:
+      "Keyboard-accessible timeline scrubber to inspect diffs across snapshots and restore prior versions.",
+    group: "Travel through changes",
+    docsPath: "/docs/components/history-scrubber",
     isNew: true,
   },
   {

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 import {
   computeDiffEntries,
   revertDiffPath,
@@ -302,39 +302,55 @@ export function ChangeReviewFieldList({
   }
 
   return (
-    <ul className="max-h-64 divide-y divide-border overflow-y-auto px-3.5">
+    <ul className="max-h-60 divide-y divide-border/70 overflow-y-auto">
       {changedEntries.map((entry) => {
-        const displayName = fieldLabels?.[entry.key] ?? entry.key;
+        const friendly = fieldLabels?.[entry.key];
+        const displayName = friendly ?? entry.key;
+        const showTechnicalPath =
+          Boolean(friendly) &&
+          friendly?.toLowerCase() !== entry.key.toLowerCase();
+
         return (
           <li
             key={entry.key}
-            className="flex flex-wrap items-start justify-between gap-2 py-2.5 text-xs"
+            className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs transition-colors hover:bg-muted/25"
           >
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={
+                    entry.kind === "added"
+                      ? "size-1.5 rounded-full bg-emerald-500"
+                      : entry.kind === "removed"
+                        ? "size-1.5 rounded-full bg-rose-500"
+                        : "size-1.5 rounded-full bg-amber-500"
+                  }
+                />
                 <span className="font-medium text-foreground [overflow-wrap:anywhere]">
                   {displayName}
                 </span>
-                {fieldLabels?.[entry.key] ? (
+                {showTechnicalPath ? (
                   <span className="font-mono text-[11px] text-muted-foreground break-all">
                     {entry.key}
                   </span>
                 ) : null}
               </div>
-              <div className="flex flex-wrap items-baseline gap-1.5 font-mono text-[11px]">
+              <div className="flex flex-wrap items-center gap-1.5 pl-3.5 font-mono text-[11px]">
                 {entry.kind !== "added" ? (
-                  <del className="rounded bg-red-500/15 px-1.5 py-0.5 text-red-800 line-through [overflow-wrap:anywhere] dark:text-red-300">
+                  <del className="rounded-sm bg-rose-500/10 px-1.5 py-0.5 text-rose-700 line-through decoration-rose-500/50 [overflow-wrap:anywhere] dark:text-rose-300">
                     <span className="sr-only">Removed: </span>
                     {entry.beforeText}
                   </del>
                 ) : null}
                 {entry.kind === "modified" ? (
-                  <span className="text-muted-foreground" aria-hidden="true">
-                    →
-                  </span>
+                  <ArrowRight
+                    className="size-3 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
                 ) : null}
                 {entry.kind !== "removed" ? (
-                  <ins className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-900 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
+                  <ins className="rounded-sm bg-emerald-500/10 px-1.5 py-0.5 font-medium text-emerald-700 no-underline [overflow-wrap:anywhere] dark:text-emerald-300">
                     <span className="sr-only">Added: </span>
                     {entry.afterText}
                   </ins>
@@ -347,7 +363,7 @@ export function ChangeReviewFieldList({
               disabled={disabled}
               onClick={() => onRevertField(entry)}
               aria-label={`${revertLabel} ${displayName}`}
-              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border bg-background px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+              className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
             >
               <RotateCcw className="size-3" aria-hidden="true" />
               <span>{revertLabel}</span>

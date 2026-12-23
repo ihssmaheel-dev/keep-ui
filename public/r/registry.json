@@ -205,6 +205,93 @@
           "target": "components/change-review-bar.tsx"
         }
       ]
+    },
+    {
+      "name": "history-scrubber",
+      "type": "registry:component",
+      "title": "History Scrubber (Base UI)",
+      "description": "Keyboard-accessible timeline scrubber to step across revision snapshots, inspect diffs, and restore prior states.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/diff-view.tsx",
+          "type": "registry:lib",
+          "target": "lib/diff-view.tsx"
+        },
+        {
+          "path": "registry/lib/history-scrubber.tsx",
+          "type": "registry:lib",
+          "target": "lib/history-scrubber.tsx"
+        },
+        {
+          "path": "registry/components/history-scrubber.tsx",
+          "type": "registry:component",
+          "target": "components/history-scrubber.tsx"
+        }
+      ]
+    },
+    {
+      "name": "history-scrubber-radix",
+      "type": "registry:component",
+      "title": "History Scrubber (Radix UI)",
+      "description": "Radix UI variant of History Scrubber.",
+      "dependencies": ["radix-ui", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/diff-view.tsx",
+          "type": "registry:lib",
+          "target": "lib/diff-view.tsx"
+        },
+        {
+          "path": "registry/lib/history-scrubber.tsx",
+          "type": "registry:lib",
+          "target": "lib/history-scrubber.tsx"
+        },
+        {
+          "path": "registry/components/radix/history-scrubber.tsx",
+          "type": "registry:component",
+          "target": "components/history-scrubber.tsx"
+        }
+      ]
+    },
+    {
+      "name": "history-scrubber-ui-sdk",
+      "type": "registry:component",
+      "title": "History Scrubber (UI SDK)",
+      "description": "UI SDK variant of History Scrubber.",
+      "dependencies": ["@ui-sdk/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/diff-view.tsx",
+          "type": "registry:lib",
+          "target": "lib/diff-view.tsx"
+        },
+        {
+          "path": "registry/lib/history-scrubber.tsx",
+          "type": "registry:lib",
+          "target": "lib/history-scrubber.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/history-scrubber.tsx",
+          "type": "registry:component",
+          "target": "components/history-scrubber.tsx"
+        }
+      ]
     }
   ]
 }

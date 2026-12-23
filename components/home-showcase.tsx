@@ -9,6 +9,7 @@ import { getInstallCommand, registryCatalog } from "@/lib/site";
 import { AnimatedDiff } from "@/registry/components/animated-diff";
 import { ChangeReviewBar } from "@/registry/components/change-review-bar";
 import { CopyButton } from "@/registry/components/copy-button";
+import { HistoryScrubber } from "@/registry/components/history-scrubber";
 
 const HERO_REVISIONS = [
   {
@@ -92,14 +93,14 @@ export function HomeHeroShowcase() {
               </Button>
             ))}
           </div>
-          <div className="flex min-w-0 items-center gap-2 rounded-lg border bg-background pr-1.5">
-            <div className="hidden max-w-xs overflow-hidden md:block">
+          <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-background px-2.5 py-1">
+            <div className="hidden min-w-0 md:block">
               <HighlightedCode
                 code={installCommand}
                 lang="bash"
                 compact
                 className="text-xs"
-                maxHeightClassName="max-h-12"
+                maxHeightClassName="max-h-10"
               />
             </div>
             <CopyButton
@@ -115,6 +116,7 @@ export function HomeHeroShowcase() {
           title="Invoice INV-2026-0842"
           before={HERO_BASELINE}
           after={active.after}
+          defaultMode="inline"
           showModeToggle
         />
       </div>
@@ -124,7 +126,7 @@ export function HomeHeroShowcase() {
 
 export function HomeBentoCatalog() {
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {registryCatalog.map((item) => (
         <article
           key={item.slug}
@@ -172,6 +174,32 @@ export function HomeBentoCatalog() {
                 position="inline"
                 before={{ seats: 12, terms: "Net 15" }}
                 after={{ seats: 18, terms: "Net 30" }}
+              />
+            </div>
+          ) : item.slug === "history-scrubber" ? (
+            <div className="mt-5">
+              <HistoryScrubber
+                showDiff={false}
+                revisions={[
+                  {
+                    id: "v1",
+                    label: "v1",
+                    summary: "Initial Pro invoice",
+                    snapshot: { seats: 12 },
+                  },
+                  {
+                    id: "v2",
+                    label: "v2",
+                    summary: "Upgraded to 18 Team seats",
+                    snapshot: { seats: 18 },
+                  },
+                  {
+                    id: "v3",
+                    label: "v3",
+                    summary: "Switched billing to Net 30",
+                    snapshot: { seats: 18, terms: "Net 30" },
+                  },
+                ]}
               />
             </div>
           ) : (

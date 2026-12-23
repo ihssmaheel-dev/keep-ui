@@ -119,7 +119,7 @@ export function ChangeReviewBar<
         }
       }}
       className={cn(
-        "min-w-0 w-full rounded-xl border bg-card text-card-foreground shadow-sm transition-colors duration-200 motion-reduce:transition-none",
+        "min-w-0 w-full overflow-hidden rounded-xl border bg-card/95 text-card-foreground shadow-md backdrop-blur-sm transition-colors duration-200 motion-reduce:transition-none",
         position === "sticky" && "sticky bottom-4 z-20",
         isError && "border-destructive/60",
         className,
@@ -130,7 +130,7 @@ export function ChangeReviewBar<
         onOpenChange={model.setExpanded}
       >
         {!isClean ? (
-          <Collapsible.Content className="border-b">
+          <Collapsible.Content className="border-b border-border/70 bg-background/40">
             <ChangeReviewFieldList
               changedEntries={model.changedEntries}
               fieldLabels={model.fieldLabels}
@@ -144,7 +144,7 @@ export function ChangeReviewBar<
         {isError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 border-b bg-destructive/10 px-3.5 py-2 text-xs text-destructive"
+            className="flex items-start gap-2 border-b bg-destructive/10 px-4 py-2 text-xs text-destructive"
           >
             <AlertCircle
               className="mt-0.5 size-3.5 shrink-0"
@@ -156,14 +156,27 @@ export function ChangeReviewBar<
           </div>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                isError
+                  ? "bg-destructive"
+                  : isSaved
+                    ? "bg-emerald-500"
+                    : !isClean
+                      ? "bg-amber-500"
+                      : "bg-muted-foreground/35",
+              )}
+            />
             {title ? (
               <span className="text-xs font-medium text-foreground">
                 {title}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
               {isSaved ? (
                 <Check
                   className="size-3.5 text-emerald-600 dark:text-emerald-400"

@@ -1,4 +1,4 @@
 {
   "title": "Components",
-  "pages": ["animated-diff", "change-review-bar", "copy-button"]
+  "pages": ["animated-diff", "change-review-bar", "copy-button", "history-scrubber"]
 }

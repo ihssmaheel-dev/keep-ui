@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import type { PrimitiveBase } from "@/components/component-doc-provider";
-import { Button } from "@/components/ui/button";
 import { ChangeReviewBar as BaseChangeReviewBar } from "@/registry/components/change-review-bar";
 import { ChangeReviewBar as RadixChangeReviewBar } from "@/registry/components/radix/change-review-bar";
 import { ChangeReviewBar as UISdkChangeReviewBar } from "@/registry/components/ui-sdk/change-review-bar";
@@ -63,92 +62,77 @@ export function ChangeReviewBarDemo({
 
   return (
     <div className="w-full max-w-xl space-y-4">
-      <div className="rounded-xl border bg-background p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+      <div className="rounded-xl border bg-card/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
           <div>
-            <p className="text-xs font-medium text-foreground">
-              Workspace Billing · INV-2026-0842
+            <p className="text-sm font-medium text-foreground">
+              Workspace Billing
             </p>
-            <p className="text-[11px] text-muted-foreground">
-              Edit fields below, inspect the diff, or revert individual changes.
+            <p className="text-xs text-muted-foreground">
+              Modify any setting below, then revert individual rows or save.
             </p>
           </div>
+          <span className="font-mono text-[11px] text-muted-foreground">
+            INV-2026-0842
+          </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="space-y-1.5">
-            <span className="block text-[11px] font-medium text-muted-foreground">
+        <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className="space-y-1.5">
+            <span className="block text-xs font-medium text-muted-foreground">
               Plan
             </span>
-            <div className="flex flex-wrap gap-1">
-              {(["Pro Monthly", "Team Annual"] as const).map((plan) => (
-                <Button
-                  key={plan}
-                  type="button"
-                  size="xs"
-                  variant={draft.plan === plan ? "default" : "outline"}
-                  onClick={() => setDraft((prev) => ({ ...prev, plan }))}
-                >
-                  {plan === "Pro Monthly" ? "Pro" : "Team"}
-                </Button>
-              ))}
-            </div>
-          </div>
+            <select
+              value={draft.plan}
+              onChange={(event) =>
+                setDraft((prev) => ({ ...prev, plan: event.target.value }))
+              }
+              className="h-8 w-full rounded-lg border bg-background px-2.5 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="Pro Monthly">Pro Monthly</option>
+              <option value="Team Annual">Team Annual</option>
+              <option value="Enterprise">Enterprise</option>
+            </select>
+          </label>
 
-          <div className="space-y-1.5">
-            <span className="block text-[11px] font-medium text-muted-foreground">
-              Seats ({draft.seats})
+          <label className="space-y-1.5">
+            <span className="block text-xs font-medium text-muted-foreground">
+              Seats
             </span>
-            <div className="flex items-center gap-1">
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() =>
-                  setDraft((prev) => ({
-                    ...prev,
-                    seats: Math.max(1, prev.seats - 2),
-                  }))
+            <input
+              type="number"
+              min={1}
+              max={500}
+              value={draft.seats}
+              onChange={(event) => {
+                const parsed = Number.parseInt(event.target.value, 10);
+                if (!Number.isNaN(parsed) && parsed >= 1) {
+                  setDraft((prev) => ({ ...prev, seats: parsed }));
                 }
-              >
-                -2 seats
-              </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() =>
-                  setDraft((prev) => ({ ...prev, seats: prev.seats + 2 }))
-                }
-              >
-                +2 seats
-              </Button>
-            </div>
-          </div>
+              }}
+              className="h-8 w-full rounded-lg border bg-background px-2.5 font-mono text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </label>
 
-          <div className="space-y-1.5">
-            <span className="block text-[11px] font-medium text-muted-foreground">
+          <label className="space-y-1.5">
+            <span className="block text-xs font-medium text-muted-foreground">
               Payment terms
             </span>
-            <div className="flex flex-wrap gap-1">
-              {(["Net 15", "Net 30"] as const).map((terms) => (
-                <Button
-                  key={terms}
-                  type="button"
-                  size="xs"
-                  variant={draft.billing.terms === terms ? "default" : "outline"}
-                  onClick={() =>
-                    setDraft((prev) => ({
-                      ...prev,
-                      billing: { ...prev.billing, terms },
-                    }))
-                  }
-                >
-                  {terms}
-                </Button>
-              ))}
-            </div>
-          </div>
+            <select
+              value={draft.billing.terms}
+              onChange={(event) =>
+                setDraft((prev) => ({
+                  ...prev,
+                  billing: { ...prev.billing, terms: event.target.value },
+                }))
+              }
+              className="h-8 w-full rounded-lg border bg-background px-2.5 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="Net 15">Net 15</option>
+              <option value="Net 30">Net 30</option>
+              <option value="Net 45">Net 45</option>
+            </select>
+          </label>
         </div>
       </div>
 

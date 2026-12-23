@@ -145,6 +145,20 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     const reviewBarAxe = await new AxeBuilder({ page }).analyze();
     expect(reviewBarAxe.violations).toEqual([]);
 
+    // Test History Scrubber across variants + axe
+    await page.goto("/docs/components/history-scrubber");
+    await expect(
+      page.getByRole("heading", { name: "History Scrubber", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/history-scrubber-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/history-scrubber-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/history-scrubber\.json/)).toBeVisible();
+    const historyScrubberAxe = await new AxeBuilder({ page }).analyze();
+    expect(historyScrubberAxe.violations).toEqual([]);
+
     // Test Copy Button across Base UI, Radix UI, UI SDK + Ctrl+K search
     await page.goto("/docs/components/copy-button");
     await expect(
@@ -170,7 +184,7 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
 
     await page.getByRole("button", { name: "Error" }).click();
     await expect(
-      page.getByRole("button", { name: "Copy failed" }),
+      page.getByRole("button", { name: "Copy failed" }).first(),
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Reset demo" }).click();
@@ -247,6 +261,9 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
         "change-review-bar",
         "change-review-bar-radix",
         "change-review-bar-ui-sdk",
+        "history-scrubber",
+        "history-scrubber-radix",
+        "history-scrubber-ui-sdk",
         "copy-button",
         "copy-button-radix",
         "copy-button-ui-sdk",
@@ -260,6 +277,9 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
       "change-review-bar",
       "change-review-bar-radix",
       "change-review-bar-ui-sdk",
+      "history-scrubber",
+      "history-scrubber-radix",
+      "history-scrubber-ui-sdk",
       "copy-button",
       "copy-button-radix",
       "copy-button-ui-sdk",

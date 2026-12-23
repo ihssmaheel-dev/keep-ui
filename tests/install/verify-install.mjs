@@ -221,6 +221,7 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
       const urls = [
         `${baseUrl}/r/animated-diff${suffix}.json`,
         `${baseUrl}/r/change-review-bar${suffix}.json`,
+        `${baseUrl}/r/history-scrubber${suffix}.json`,
         `${baseUrl}/r/copy-button${suffix}.json`,
       ];
       await run(process.execPath, [shadcnEntry, "add", ...urls, "-y", "--overwrite"], tempDir);
@@ -228,10 +229,12 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
       for (const rel of [
         path.join(basePrefix, "components", "animated-diff.tsx"),
         path.join(basePrefix, "components", "change-review-bar.tsx"),
+        path.join(basePrefix, "components", "history-scrubber.tsx"),
         path.join(basePrefix, "components", "copy-button.tsx"),
         path.join(basePrefix, "lib", "diff.ts"),
         path.join(basePrefix, "lib", "diff-view.tsx"),
         path.join(basePrefix, "lib", "change-review.tsx"),
+        path.join(basePrefix, "lib", "history-scrubber.tsx"),
         path.join(basePrefix, "hooks", "use-copy-action.ts"),
       ]) {
         const installedFile = path.join(tempDir, rel);

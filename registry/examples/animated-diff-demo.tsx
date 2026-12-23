@@ -111,6 +111,7 @@ export function AnimatedDiffDemo({
           title="INV-2026-0842"
           before={BASE_INVOICE}
           after={activeSnapshot.after}
+          defaultMode="inline"
           showModeToggle
         />
       )}

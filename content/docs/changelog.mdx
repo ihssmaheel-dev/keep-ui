@@ -3,9 +3,23 @@ title: Changelog
 description: Latest updates, improvements, and announcements.
 ---
 
-## December 2026 — Animated Diff and Copy Button Polish
+## December 2026 — History Scrubber
 
 <ReleaseMeta date="December 23, 2026" badge="Latest" />
+
+Added [History Scrubber](/docs/components/history-scrubber) to complete the first trio of change-focused components alongside **Animated Diff** and **Change Review Bar**. Scrub backward or forward through saved snapshots with keyboard shortcuts, toggle between `vs Previous` and `vs Initial` comparisons, play back edits step by step, and restore an earlier version safely.
+
+<PackageCommand componentName="history-scrubber" />
+
+### Features
+
+- **Native slider primitives.** Built on **Base UI** (`@base-ui/react/slider`), **Radix UI** (`radix-ui`), and **UI SDK** (`@ui-sdk/react/slider`) with full `ArrowLeft`, `ArrowRight`, `Home`, and `End` navigation.
+- **Step markers & compare modes.** Revision markers highlight the active step (`aria-current="step"`) and let reviewers compare each snapshot against the prior version or the initial baseline.
+- **Non-destructive restore.** Guards duplicate clicks with `aria-disabled="true"`, keeps your active snapshot visible on failure, and surfaces a recoverable `Retry restore` action.
+
+## December 2026 — Animated Diff and Copy Button Polish
+
+<ReleaseMeta date="December 23, 2026" />
 
 In [Animated Diff](/docs/components/animated-diff), modified string fields inside structured objects, unified rows, and split panes now spotlight only the changed words instead of marking the entire string as replaced. Re-rendering with a fresh object or array literal whose values did not change no longer flashes a highlight border, and toggling `showUnchanged` or changing input types under `mode="auto"` updates the view right away.
 

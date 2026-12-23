@@ -1,0 +1,179 @@
+---
+title: History Scrubber
+description: Keyboard-accessible timeline scrubber to step across revision snapshots, inspect diffs at each step, and restore prior states.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { HistoryScrubberPreview } from "@/components/history-scrubber-preview";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+
+<PrimitiveTabs />
+
+<HistoryScrubberPreview />
+
+## Installation
+
+<ComponentInstall componentName="history-scrubber" />
+
+## Layout
+
+```tsx
+import { HistoryScrubber } from "@/components/history-scrubber";
+
+<HistoryScrubber
+  title="Revision timeline"
+  revisions={revisions}
+  onRestore={handleRestore}
+  showPlayback
+/>
+```
+
+## Examples
+
+### Controlled timeline with playback and restore
+
+Pair `value` and `onValueChange` to sync external editors, inspect changes against either the previous step or initial snapshot, and restore safely.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import {
+  HistoryScrubber,
+  type HistoryRevision,
+} from "@/components/history-scrubber";
+
+const revisions: HistoryRevision[] = [
+  {
+    id: "v1",
+    label: "v1",
+    summary: "Initial Pro invoice",
+    snapshot: { plan: "Pro", seats: 12 },
+  },
+  {
+    id: "v2",
+    label: "v2",
+    summary: "Upgraded seats to 18",
+    snapshot: { plan: "Team", seats: 18 },
+  },
+];
+
+export function InvoiceHistory() {
+  const [index, setIndex] = React.useState(revisions.length - 1);
+
+  return (
+    <HistoryScrubber
+      title="Invoice revisions"
+      revisions={revisions}
+      value={index}
+      onValueChange={(nextIndex) => setIndex(nextIndex)}
+      showPlayback
+      onRestore={async (revision) => {
+        await restoreSnapshot(revision.snapshot);
+      }}
+    />
+  );
+}
+```
+
+### Custom diff view
+
+Pass `renderDiff` when you want to supply a custom document or record preview beneath the timeline bar.
+
+```tsx
+<HistoryScrubber
+  revisions={revisions}
+  renderDiff={({ current, previous }) => (
+    <CustomPreview current={current.snapshot} previous={previous?.snapshot} />
+  )}
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `revisions` | `readonly HistoryRevision<T>[]` | — | Ordered snapshots from oldest (`index 0`) to newest. |
+| `value` | `number` | — | Controlled active revision index. Clamped automatically to valid bounds. |
+| `defaultValue` | `number` | latest index | Initial revision index when uncontrolled. |
+| `onValueChange` | `(index: number, revision: HistoryRevision<T>) => void` | — | Fires whenever the active revision index changes. |
+| `compareMode` | `"previous" \| "baseline"` | `"previous"` | Compares the selected snapshot against the prior step or the initial snapshot (`index 0`). |
+| `onCompareModeChange` | `(mode: "previous" \| "baseline") => void` | — | Fires when switching compare targets. |
+| `showDiff` | `boolean` | `true` | Displays the built-in field-level diff output beneath the timeline. |
+| `renderDiff` | `(ctx) => ReactNode` | — | Optional custom diff renderer receiving `current`, `baseline`, `previous`, and `index`. |
+| `onRestore` | `(revision, index) => void \| Promise<void>` | — | Optional callback to restore the currently viewed snapshot with recoverable async error handling. |
+| `onRestoreSuccess` | `(revision, index) => void` | — | Fires after `onRestore` resolves. |
+| `onRestoreError` | `(error: unknown) => void` | — | Fires if `onRestore` rejects. |
+| `showPlayback` | `boolean` | `false` | Displays a Play / Pause timeline button that automatically stops at the latest revision. |
+| `playbackIntervalMs` | `number` | `1200` | Delay in milliseconds between playback steps. |
+| `formatValue` | `(value: unknown, key?: string) => string` | — | Custom scalar/field value formatter passed to the diff view. |
+| `title` | `string` | — | Optional header title and accessible region label. |
+| `status` | `"idle" \| "restoring" \| "restored" \| "error"` | `"idle"` | Controlled restore status override. |
+| `errorMessage` | `string` | — | Custom error text shown when restore fails. |
+| `restoreResetDelayMs` | `number` | `2500` | Auto-resets `"restored"` status back to `"idle"`. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-index]",
+      value: "0 .. count - 1",
+    },
+    {
+      title: "[data-count]",
+      value: "number of revisions",
+    },
+    {
+      title: "[data-status]",
+      value: ["idle", "restoring", "restored", "error"],
+    },
+  ]}
+/>
+
+## Features
+
+### Bounds & Empty-State Safety
+
+Empty lists, single-revision histories, shrinking `revisions` arrays, and out-of-range indices clamp cleanly without invalid slider ranges or undefined snapshot reads.
+
+### Recoverable Snapshot Restore
+
+Guards duplicate clicks while async `onRestore` runs, keeps the active snapshot and timeline intact if restore fails, shows a `role="alert"` banner with a `Retry restore` trigger, and resets cleanly when scrubbing to another version.
+
+### Auto-Stopping Playback
+
+When `showPlayback` is enabled, intervals clear automatically upon pausing, manually stepping to another revision, reaching the final snapshot, or unmounting.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["ArrowLeft"],
+      description: "Moves the timeline slider one revision backward.",
+    },
+    {
+      keys: ["ArrowRight"],
+      description: "Moves the timeline slider one revision forward.",
+    },
+    {
+      keys: ["Home"],
+      description: "Jumps directly to the initial revision.",
+    },
+    {
+      keys: ["End"],
+      description: "Jumps directly to the latest revision.",
+    },
+    {
+      keys: ["Tab"],
+      description: "Moves focus between Compare, Restore, Previous, Slider, Next, Playback, and revision markers.",
+    },
+  ]}
+/>
+
+- Active revision marker buttons use `aria-current="step"` and clear `"Jump to <label>"` labels.
+- Live announcements use `aria-live="polite"` (`role="status"`) on restore success/failure, while `aria-disabled="true"` keeps keyboard focus stable during async restores.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`, `motion-reduce:animate-none`).
