@@ -159,6 +159,34 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     const historyScrubberAxe = await new AxeBuilder({ page }).analyze();
     expect(historyScrubberAxe.violations).toEqual([]);
 
+    // Test Undo Dock across variants + axe
+    await page.goto("/docs/components/undo-dock");
+    await expect(
+      page.getByRole("heading", { name: "Undo Dock", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/undo-dock-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/undo-dock-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/undo-dock\.json/)).toBeVisible();
+    const undoDockAxe = await new AxeBuilder({ page }).analyze();
+    expect(undoDockAxe.violations).toEqual([]);
+
+    // Test Draft Recovery across variants + preview + restore + axe
+    await page.goto("/docs/components/draft-recovery");
+    await expect(
+      page.getByRole("heading", { name: "Draft Recovery", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/draft-recovery-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/draft-recovery-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/draft-recovery\.json/)).toBeVisible();
+    const draftRecoveryAxe = await new AxeBuilder({ page }).analyze();
+    expect(draftRecoveryAxe.violations).toEqual([]);
+
     // Test Copy Button across Base UI, Radix UI, UI SDK + Ctrl+K search
     await page.goto("/docs/components/copy-button");
     await expect(
@@ -264,6 +292,12 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
         "history-scrubber",
         "history-scrubber-radix",
         "history-scrubber-ui-sdk",
+        "undo-dock",
+        "undo-dock-radix",
+        "undo-dock-ui-sdk",
+        "draft-recovery",
+        "draft-recovery-radix",
+        "draft-recovery-ui-sdk",
         "copy-button",
         "copy-button-radix",
         "copy-button-ui-sdk",
@@ -280,6 +314,12 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
       "history-scrubber",
       "history-scrubber-radix",
       "history-scrubber-ui-sdk",
+      "undo-dock",
+      "undo-dock-radix",
+      "undo-dock-ui-sdk",
+      "draft-recovery",
+      "draft-recovery-radix",
+      "draft-recovery-ui-sdk",
       "copy-button",
       "copy-button-radix",
       "copy-button-ui-sdk",

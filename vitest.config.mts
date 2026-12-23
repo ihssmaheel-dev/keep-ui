@@ -10,6 +10,8 @@ export default defineConfig({
       "@/lib/diff-view": path.resolve(import.meta.dirname, "registry/lib/diff-view.tsx"),
       "@/lib/change-review": path.resolve(import.meta.dirname, "registry/lib/change-review.tsx"),
       "@/lib/history-scrubber": path.resolve(import.meta.dirname, "registry/lib/history-scrubber.tsx"),
+      "@/lib/undo-dock": path.resolve(import.meta.dirname, "registry/lib/undo-dock.tsx"),
+      "@/lib/draft-recovery": path.resolve(import.meta.dirname, "registry/lib/draft-recovery.tsx"),
       "@/hooks/use-copy-action": path.resolve(import.meta.dirname, "registry/hooks/use-copy-action.ts"),
       "@": path.resolve(import.meta.dirname, "."),
     },

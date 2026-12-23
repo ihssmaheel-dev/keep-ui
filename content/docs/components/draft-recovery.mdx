@@ -1,0 +1,162 @@
+---
+title: Draft Recovery
+description: Restores unsaved form inputs after reload while skipping sensitive fields, expiring stale drafts, and preserving recovery on failed restores.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { DraftRecoveryPreview } from "@/components/draft-recovery-preview";
+
+<PrimitiveTabs />
+
+<DraftRecoveryPreview />
+
+## Installation
+
+<ComponentInstall componentName="draft-recovery" />
+
+## Layout
+
+```tsx
+import { DraftRecovery } from "@/components/draft-recovery";
+
+<DraftRecovery
+  storageKey="keep-ui:invoice:INV-2026-0842"
+  baseline={initialValues}
+  values={formValues}
+  onRestore={(draftData) => setFormValues(draftData)}
+/>
+```
+
+## Examples
+
+### Autosave form with diff preview and exclusions
+
+Pass `excludeKeys` alongside automatic stripping of passwords, card numbers, CVVs, and API tokens so sensitive inputs never leave memory.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { DraftRecovery } from "@/components/draft-recovery";
+
+export function BillingSettingsForm({
+  savedSettings,
+}: {
+  savedSettings: BillingForm;
+}) {
+  const [values, setValues] = React.useState(savedSettings);
+
+  return (
+    <div className="space-y-4">
+      <DraftRecovery
+        storageKey="keep-ui:billing-settings"
+        baseline={savedSettings}
+        values={values}
+        excludeKeys={["taxId"]}
+        ttlMs={7 * 24 * 60 * 60 * 1000}
+        onRestore={async (draftData) => {
+          setValues((prev) => ({ ...prev, ...draftData }));
+        }}
+      />
+      <BillingFormFields values={values} onChange={setValues} />
+    </div>
+  );
+}
+```
+
+### Floating recovery banner with custom storage
+
+Switch to `position="floating"` or plug in a custom adapter (such as `sessionStorage` or memory-backed store).
+
+```tsx
+<DraftRecovery
+  storageKey="keep-ui:composer:draft"
+  storage="session"
+  position="floating"
+  values={values}
+  onRestore={applyDraft}
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `storageKey` | `string` | — | Unique storage key per form or record. |
+| `values` | `T` | — | Current live form values watched with debounced persistence. |
+| `baseline` | `T` | — | Clean baseline used to skip unnecessary saves and compute preview diffs. |
+| `draft` | `StoredDraft<T> \| null` | — | Optional controlled draft override for server-synced or custom state flows. |
+| `storage` | `"local" \| "session" \| DraftStorageAdapter` | `"local"` | Storage backend (`localStorage`, `sessionStorage`, or custom adapter). |
+| `ttlMs` | `number` | `604800000` (7 days) | Draft expiry duration in milliseconds (`<= 0` disables expiry). |
+| `debounceMs` | `number` | `400` | Debounce delay in milliseconds before writing dirty form changes. |
+| `excludeKeys` | `readonly string[]` | `[]` | Extra field names or dot-paths excluded from storage alongside sensitive patterns. |
+| `showPreview` | `boolean` | `true` | Shows an expandable diff preview comparing current fields with the stored draft. |
+| `fieldLabels` | `Record<string, string>` | — | Friendly field names used in expanded preview rows. |
+| `formatValue` | `(value: unknown, key?: string) => string` | — | Custom formatter for preview values. |
+| `onRestore` | `(draftData: T, meta: { savedAt: number }) => void \| Promise<void>` | — | Fires when restoring a draft; rejected async restores keep the draft recoverable. |
+| `onDiscard` | `() => void` | — | Fires when the user discards the stored draft. |
+| `onStorageError` | `(error: unknown) => void` | — | Called if browser storage throws (for example quota exhaustion). |
+| `position` | `"inline" \| "floating"` | `"inline"` | Inline form banner or fixed bottom-right floating prompt. |
+| `status` | `"idle" \| "restoring" \| "restored" \| "error"` | — | Controlled status override. |
+| `errorMessage` | `string` | — | Custom error copy displayed when `status` is `"error"`. |
+| `hideWhenEmpty` | `boolean` | `true` | Returns `null` when no recoverable draft exists. |
+| `title` | `string` | `"Unsaved draft recovered"` | Banner heading and accessible region label. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-status]",
+      value: ["idle", "restoring", "restored", "error"],
+    },
+    {
+      title: "[data-position]",
+      value: ["inline", "floating"],
+    },
+    {
+      title: "[data-panel-open]",
+      value: ["present when expanded"],
+    },
+  ]}
+/>
+
+## Features
+
+### Sensitive Field Filtering
+
+Recursively excludes fields matching `password`, `passcode`, `pin`, `secret`, `token`, `apiKey`, `cvv`, `cardNumber`, `expiry`, `ssn`, `iban`, `routingNumber`, and any paths listed in `excludeKeys` before touching `localStorage` or `sessionStorage`.
+
+### Stale Draft Expiry & SSR Safety
+
+Reads persisted snapshots via `useSyncExternalStore` returning `null` on the server so hydration never mismatches, and automatically removes expired drafts older than `ttlMs` (default 7 days).
+
+### Recoverable Restore Errors
+
+Awaits async `onRestore` handlers and keeps both the stored draft and storage entry intact if restoration throws, displaying an inline `role="alert"` and switching `Restore draft` to `Retry restore`.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus between the Preview trigger, Discard, and Restore draft buttons.",
+    },
+    {
+      keys: ["Enter"],
+      description: "Expands/collapses the diff preview or activates the focused restore/discard action.",
+    },
+    {
+      keys: ["Space"],
+      description: "Toggles the collapsible diff preview or triggers the focused action button.",
+    },
+  ]}
+/>
+
+- Uses `Collapsible` primitives (`@base-ui/react/collapsible`, `radix-ui`, `@ui-sdk/react/collapsible`) with accessible expanded state.
+- Announces restore and discard completions through an `sr-only` `role="status"` (`aria-live="polite"`) region and restore errors through `role="alert"`.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`, `motion-reduce:animate-none`).

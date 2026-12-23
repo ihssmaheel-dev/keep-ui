@@ -3,9 +3,37 @@ title: Changelog
 description: Latest updates, improvements, and announcements.
 ---
 
-## December 2026 — History Scrubber
+## December 2026 — Draft Recovery
 
 <ReleaseMeta date="December 23, 2026" badge="Latest" />
+
+Added [Draft Recovery](/docs/components/draft-recovery) to restore unsaved form inputs cleanly across reloads while excluding sensitive data automatically. Dirty edits autosave to `localStorage` or `sessionStorage` with a 7-day expiry, strip password/payment/token fields and custom `excludeKeys`, show an expandable before-vs-draft preview, and preserve drafts cleanly if async restoration fails.
+
+<PackageCommand componentName="draft-recovery" />
+
+### Features
+
+- **Automatic secret stripping.** Recursively omits passwords, card numbers, CVVs, API keys, tokens, and caller-provided `excludeKeys` before persistence.
+- **SSR-safe recovery & expiry.** Reads snapshots safely through `useSyncExternalStore` with zero hydration mismatch and clears stale entries past `ttlMs`.
+- **Previewable & recoverable restore.** Expands field-level diffs before restoring and exposes `Retry restore` plus `role="alert"` feedback if an async handler rejects.
+
+## December 2026 — Undo Dock
+
+<ReleaseMeta date="December 23, 2026" />
+
+Added [Undo Dock](/docs/components/undo-dock) to replace interrupting delete modals with reversible countdown queues. Destructive actions count down inside a floating or inline dock (`Progress`), pause automatically when hovered or focused, warn before closing an active tab (`beforeunload`), collapse overflow queues cleanly, and stay recoverable if committing throws an error.
+
+<PackageCommand componentName="undo-dock" />
+
+### Features
+
+- **Multi-item countdown queue.** Tracks per-item remaining seconds cleanly across simultaneous actions and collapses items beyond `maxVisible`.
+- **Hover & focus pause.** Freezes timers with a `Paused` indicator while hovering or navigating actions with the keyboard.
+- **Tab-close safety & error recovery.** Registers `beforeunload` only while pending work exists and exposes both `Retry` and `Undo` if `onCommit` rejects.
+
+## December 2026 — History Scrubber
+
+<ReleaseMeta date="December 23, 2026" />
 
 Added [History Scrubber](/docs/components/history-scrubber) to complete the first trio of change-focused components alongside **Animated Diff** and **Change Review Bar**. Scrub backward or forward through saved snapshots with keyboard shortcuts, toggle between `vs Previous` and `vs Initial` comparisons, play back edits step by step, and restore an earlier version safely.
 

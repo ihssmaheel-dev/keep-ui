@@ -49,6 +49,22 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Keyboard-accessible timeline scrubber to inspect diffs across snapshots and restore prior versions.",
     group: "Travel through changes",
     docsPath: "/docs/components/history-scrubber",
+  },
+  {
+    slug: "undo-dock",
+    name: "Undo Dock",
+    description:
+      "Queues destructive actions with live countdowns, pause on hover/focus, tab-close protection, and error recovery.",
+    group: "Control changes",
+    docsPath: "/docs/components/undo-dock",
+  },
+  {
+    slug: "draft-recovery",
+    name: "Draft Recovery",
+    description:
+      "Restores unsaved form inputs after reload while skipping password/payment fields and expiring stale drafts.",
+    group: "Control changes",
+    docsPath: "/docs/components/draft-recovery",
     isNew: true,
   },
   {

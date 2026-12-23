@@ -137,6 +137,11 @@
   isolation: isolate;
 }
 
+.dark .shiki span[style*="--shiki-dark:#6a737d"],
+.dark .shiki span[style*="--shiki-dark: #6a737d"] {
+  --shiki-dark: #8b949e !important;
+}
+
 [data-preview-style="vega"] {
   --radius: 0.5rem;
   --radius-sm: 0.3rem;

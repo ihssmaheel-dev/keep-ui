@@ -9,7 +9,9 @@ import { getInstallCommand, registryCatalog } from "@/lib/site";
 import { AnimatedDiff } from "@/registry/components/animated-diff";
 import { ChangeReviewBar } from "@/registry/components/change-review-bar";
 import { CopyButton } from "@/registry/components/copy-button";
+import { DraftRecovery } from "@/registry/components/draft-recovery";
 import { HistoryScrubber } from "@/registry/components/history-scrubber";
+import { UndoDock } from "@/registry/components/undo-dock";
 
 const HERO_REVISIONS = [
   {
@@ -45,6 +47,11 @@ const HERO_REVISIONS = [
     },
   },
 ] as const;
+
+const HOME_DRAFT_SNAPSHOT = {
+  savedAt: Date.UTC(2026, 11, 23, 12, 40, 0),
+  data: { seats: 24, terms: "Net 30" },
+};
 
 const HERO_BASELINE = HERO_REVISIONS[2].after;
 
@@ -127,10 +134,15 @@ export function HomeHeroShowcase() {
 export function HomeBentoCatalog() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      {registryCatalog.map((item) => (
+      {registryCatalog.map((item, idx) => (
         <article
           key={item.slug}
-          className="flex flex-col justify-between rounded-xl border bg-card p-5 text-card-foreground"
+          className={
+            idx === registryCatalog.length - 1 &&
+            registryCatalog.length % 2 === 1
+              ? "flex flex-col justify-between rounded-xl border bg-card p-5 text-card-foreground md:col-span-2"
+              : "flex flex-col justify-between rounded-xl border bg-card p-5 text-card-foreground"
+          }
         >
           <div>
             <div className="flex items-center justify-between gap-2 border-b pb-3">
@@ -200,6 +212,35 @@ export function HomeBentoCatalog() {
                     snapshot: { seats: 18, terms: "Net 30" },
                   },
                 ]}
+              />
+            </div>
+          ) : item.slug === "undo-dock" ? (
+            <div className="mt-5">
+              <UndoDock
+                position="inline"
+                title="Pending destructive actions"
+                items={[
+                  {
+                    id: "home-inv",
+                    title: "Archive draft INV-2026-0819",
+                    description: "Northwind · $640.00",
+                    status: "pending",
+                  },
+                ]}
+                onCommit={() => {}}
+                onUndo={() => {}}
+              />
+            </div>
+          ) : item.slug === "draft-recovery" ? (
+            <div className="mt-5">
+              <DraftRecovery
+                storageKey="keep-ui:home-preview"
+                baseline={{ seats: 12, terms: "Net 15" }}
+                values={{ seats: 12, terms: "Net 15" }}
+                draft={HOME_DRAFT_SNAPSHOT}
+                showPreview={false}
+                onRestore={() => {}}
+                onDiscard={() => {}}
               />
             </div>
           ) : (

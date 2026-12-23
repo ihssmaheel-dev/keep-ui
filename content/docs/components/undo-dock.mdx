@@ -1,0 +1,153 @@
+---
+title: Undo Dock
+description: Queues destructive actions with a live countdown, hover/focus pause, tab-close warning, and retryable error recovery.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { UndoDockPreview } from "@/components/undo-dock-preview";
+
+<PrimitiveTabs />
+
+<UndoDockPreview />
+
+## Installation
+
+<ComponentInstall componentName="undo-dock" />
+
+## Layout
+
+```tsx
+import { UndoDock } from "@/components/undo-dock";
+
+<UndoDock
+  items={pendingActions}
+  durationMs={5000}
+  onCommit={commitDelete}
+  onUndo={restoreRecord}
+/>
+```
+
+## Examples
+
+### Floating destructive action queue
+
+Queue multiple records without blocking confirmation modals; hovering or focusing inside pauses countdowns automatically.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { UndoDock, type UndoDockAction } from "@/components/undo-dock";
+
+export function InvoiceQueue() {
+  const [queue, setQueue] = React.useState<UndoDockAction[]>([]);
+
+  return (
+    <UndoDock
+      items={queue}
+      durationMs={5000}
+      onCommit={async (item) => {
+        await archiveInvoice(item.id);
+        setQueue((prev) => prev.filter((q) => q.id !== item.id));
+      }}
+      onUndo={(item) => {
+        restoreInvoiceLocally(item.payload);
+        setQueue((prev) => prev.filter((q) => q.id !== item.id));
+      }}
+    />
+  );
+}
+```
+
+### Inline dock with overflow collapse
+
+Cap simultaneously visible rows via `maxVisible` so bulk queues collapse cleanly behind an expandable trigger.
+
+```tsx
+<UndoDock
+  position="inline"
+  maxVisible={2}
+  items={queue}
+  onCommit={handleCommit}
+  onUndo={handleUndo}
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly UndoDockAction<T>[]` | — | Ordered queue of pending or recoverable actions. |
+| `durationMs` | `number` | `5000` | Default countdown duration before auto-committing each action. |
+| `position` | `"floating" \| "inline"` | `"floating"` | Fixed bottom-right floating dock or inline flow card. |
+| `pauseOnHover` | `boolean` | `true` | Pauses active countdowns when pointer hovers over the dock. |
+| `pauseOnFocus` | `boolean` | `true` | Pauses active countdowns while keyboard focus stays inside the dock. |
+| `warnOnUnload` | `boolean` | `true` | Attaches a `beforeunload` browser confirmation while pending or committing actions exist. |
+| `unloadWarning` | `string` | `"Pending actions cancel if you close this tab."` | Visible notice explaining delayed actions require the tab to remain open. |
+| `allowCommitNow` | `boolean` | `true` | Shows a `Commit now` action alongside `Undo` on pending items. |
+| `maxVisible` | `number` | `3` | Maximum visible rows before overflowing into a collapsible drawer. |
+| `onCommit` | `(item) => void \| Promise<void>` | — | Fires when countdown expires or `Commit now` / `Retry` is activated. |
+| `onUndo` | `(item) => void` | — | Fires when the user cancels a pending action or dismisses a failed one. |
+| `onCommitSuccess` | `(item) => void` | — | Fires after `onCommit` resolves. |
+| `onCommitError` | `(item, error) => void` | — | Fires when `onCommit` rejects. |
+| `hideWhenEmpty` | `boolean` | `true` | Returns `null` when `items.length === 0`. |
+| `title` | `string` | — | Optional header label and accessible region name. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-position]",
+      value: ["floating", "inline"],
+    },
+    {
+      title: "[data-paused]",
+      value: ["true", "false"],
+    },
+    {
+      title: "[data-item-status]",
+      value: ["pending", "committing", "committed", "error"],
+    },
+  ]}
+/>
+
+## Features
+
+### Hover & Focus Pause
+
+Moving a pointer over the dock or tabbing into its actions freezes active countdowns with a visible `Paused` indicator, preventing actions from expiring mid-click.
+
+### Tab-Close Protection
+
+Registers a `beforeunload` listener only while pending or in-flight actions are queued, removing it cleanly as soon as the queue empties, reverts, or unmounts. Pair critical deletes with server-side soft delete.
+
+### Failed Commit Recovery
+
+If `onCommit` rejects, the failed item stops counting down, surfaces an error alert (`role="alert"`), and offers both `Retry` and `Undo` without losing sibling timers.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus between Commit now, Undo, Retry, and overflow controls (automatically pausing timers).",
+    },
+    {
+      keys: ["Enter"],
+      description: "Activates the focused Undo, Commit now, Retry, or overflow toggle.",
+    },
+    {
+      keys: ["Space"],
+      description: "Activates the focused action button or overflow toggle.",
+    },
+  ]}
+/>
+
+- Uses `Progress` primitives (`@base-ui/react/progress`, `radix-ui`, `@ui-sdk/react/progress`) with explicit accessible countdown labels (`"<title> countdown"`).
+- Announces completion, failure, and undo feedback via an `sr-only` `role="status"` (`aria-live="polite"`) region.
+- Respects `prefers-reduced-motion` (`motion-reduce:transition-none`, `motion-reduce:animate-none`).

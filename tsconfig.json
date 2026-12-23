@@ -23,6 +23,8 @@
       "@/lib/diff-view": ["./registry/lib/diff-view"],
       "@/lib/change-review": ["./registry/lib/change-review"],
       "@/lib/history-scrubber": ["./registry/lib/history-scrubber"],
+      "@/lib/undo-dock": ["./registry/lib/undo-dock"],
+      "@/lib/draft-recovery": ["./registry/lib/draft-recovery"],
       "@/hooks/use-copy-action": ["./registry/hooks/use-copy-action"],
       "@/*": ["./*"]
     }

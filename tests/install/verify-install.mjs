@@ -222,6 +222,8 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
         `${baseUrl}/r/animated-diff${suffix}.json`,
         `${baseUrl}/r/change-review-bar${suffix}.json`,
         `${baseUrl}/r/history-scrubber${suffix}.json`,
+        `${baseUrl}/r/undo-dock${suffix}.json`,
+        `${baseUrl}/r/draft-recovery${suffix}.json`,
         `${baseUrl}/r/copy-button${suffix}.json`,
       ];
       await run(process.execPath, [shadcnEntry, "add", ...urls, "-y", "--overwrite"], tempDir);
@@ -230,11 +232,15 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
         path.join(basePrefix, "components", "animated-diff.tsx"),
         path.join(basePrefix, "components", "change-review-bar.tsx"),
         path.join(basePrefix, "components", "history-scrubber.tsx"),
+        path.join(basePrefix, "components", "undo-dock.tsx"),
+        path.join(basePrefix, "components", "draft-recovery.tsx"),
         path.join(basePrefix, "components", "copy-button.tsx"),
         path.join(basePrefix, "lib", "diff.ts"),
         path.join(basePrefix, "lib", "diff-view.tsx"),
         path.join(basePrefix, "lib", "change-review.tsx"),
         path.join(basePrefix, "lib", "history-scrubber.tsx"),
+        path.join(basePrefix, "lib", "undo-dock.tsx"),
+        path.join(basePrefix, "lib", "draft-recovery.tsx"),
         path.join(basePrefix, "hooks", "use-copy-action.ts"),
       ]) {
         const installedFile = path.join(tempDir, rel);

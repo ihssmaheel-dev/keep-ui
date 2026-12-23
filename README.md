@@ -12,6 +12,8 @@ An open-source component registry built with React, TypeScript, and Tailwind CSS
 | **Animated Diff** | Visualizes before and after values with meaningful CSS transitions and accessible diff cues. | `animated-diff` | `animated-diff-radix` | `animated-diff-ui-sdk` |
 | **Change Review Bar** | Sticky or inline review bar with per-field revert, discard, and recoverable save handling. | `change-review-bar` | `change-review-bar-radix` | `change-review-bar-ui-sdk` |
 | **History Scrubber** | Keyboard-accessible timeline scrubber to inspect diffs across snapshots and restore prior versions. | `history-scrubber` | `history-scrubber-radix` | `history-scrubber-ui-sdk` |
+| **Undo Dock** | Delayed destructive action dock with live countdown, pause on hover/focus, tab-close warning, and retry recovery. | `undo-dock` | `undo-dock-radix` | `undo-dock-ui-sdk` |
+| **Draft Recovery** | Restores unsaved form inputs after reload while skipping password/payment fields and expiring stale drafts. | `draft-recovery` | `draft-recovery-radix` | `draft-recovery-ui-sdk` |
 | **Copy Button** | Accessible one-click copy trigger with loading, copied, and recoverable error feedback. | `copy-button` | `copy-button-radix` | `copy-button-ui-sdk` |
 
 ## Installation

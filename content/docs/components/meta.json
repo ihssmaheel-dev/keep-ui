@@ -1,4 +1,11 @@
 {
   "title": "Components",
-  "pages": ["animated-diff", "change-review-bar", "copy-button", "history-scrubber"]
+  "pages": [
+    "animated-diff",
+    "change-review-bar",
+    "copy-button",
+    "draft-recovery",
+    "history-scrubber",
+    "undo-dock"
+  ]
 }

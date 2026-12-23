@@ -292,6 +292,136 @@
           "target": "components/history-scrubber.tsx"
         }
       ]
+    },
+    {
+      "name": "undo-dock",
+      "type": "registry:component",
+      "title": "Undo Dock (Base UI)",
+      "description": "Delayed destructive action dock with live countdown, hover/focus pause, tab-close warning, and retryable error recovery.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/undo-dock.tsx",
+          "type": "registry:lib",
+          "target": "lib/undo-dock.tsx"
+        },
+        {
+          "path": "registry/components/undo-dock.tsx",
+          "type": "registry:component",
+          "target": "components/undo-dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "undo-dock-radix",
+      "type": "registry:component",
+      "title": "Undo Dock (Radix UI)",
+      "description": "Radix UI variant of Undo Dock.",
+      "dependencies": ["radix-ui", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/undo-dock.tsx",
+          "type": "registry:lib",
+          "target": "lib/undo-dock.tsx"
+        },
+        {
+          "path": "registry/components/radix/undo-dock.tsx",
+          "type": "registry:component",
+          "target": "components/undo-dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "undo-dock-ui-sdk",
+      "type": "registry:component",
+      "title": "Undo Dock (UI SDK)",
+      "description": "UI SDK variant of Undo Dock.",
+      "dependencies": ["@ui-sdk/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/undo-dock.tsx",
+          "type": "registry:lib",
+          "target": "lib/undo-dock.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/undo-dock.tsx",
+          "type": "registry:component",
+          "target": "components/undo-dock.tsx"
+        }
+      ]
+    },
+    {
+      "name": "draft-recovery",
+      "type": "registry:component",
+      "title": "Draft Recovery (Base UI)",
+      "description": "Restores unsaved form inputs after reload while skipping password and payment fields and expiring stale drafts.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/draft-recovery.tsx",
+          "type": "registry:lib",
+          "target": "lib/draft-recovery.tsx"
+        },
+        {
+          "path": "registry/components/draft-recovery.tsx",
+          "type": "registry:component",
+          "target": "components/draft-recovery.tsx"
+        }
+      ]
+    },
+    {
+      "name": "draft-recovery-radix",
+      "type": "registry:component",
+      "title": "Draft Recovery (Radix UI)",
+      "description": "Radix UI variant of Draft Recovery.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/draft-recovery.tsx",
+          "type": "registry:lib",
+          "target": "lib/draft-recovery.tsx"
+        },
+        {
+          "path": "registry/components/radix/draft-recovery.tsx",
+          "type": "registry:component",
+          "target": "components/draft-recovery.tsx"
+        }
+      ]
+    },
+    {
+      "name": "draft-recovery-ui-sdk",
+      "type": "registry:component",
+      "title": "Draft Recovery (UI SDK)",
+      "description": "UI SDK variant of Draft Recovery.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/draft-recovery.tsx",
+          "type": "registry:lib",
+          "target": "lib/draft-recovery.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/draft-recovery.tsx",
+          "type": "registry:component",
+          "target": "components/draft-recovery.tsx"
+        }
+      ]
     }
   ]
 }
