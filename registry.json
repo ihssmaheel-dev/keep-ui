@@ -422,6 +422,179 @@
           "target": "components/draft-recovery.tsx"
         }
       ]
+    },
+    {
+      "name": "why-disabled",
+      "type": "registry:component",
+      "title": "Why Disabled (Base UI)",
+      "description": "Keeps blocked actions keyboard-focusable with aria-disabled, explains unmet requirements, and jumps focus to missing fields.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/lib/why-disabled.tsx",
+          "type": "registry:lib",
+          "target": "lib/why-disabled.tsx"
+        },
+        {
+          "path": "registry/components/why-disabled.tsx",
+          "type": "registry:component",
+          "target": "components/why-disabled.tsx"
+        }
+      ]
+    },
+    {
+      "name": "why-disabled-radix",
+      "type": "registry:component",
+      "title": "Why Disabled (Radix UI)",
+      "description": "Radix UI variant of Why Disabled.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/why-disabled.tsx",
+          "type": "registry:lib",
+          "target": "lib/why-disabled.tsx"
+        },
+        {
+          "path": "registry/components/radix/why-disabled.tsx",
+          "type": "registry:component",
+          "target": "components/why-disabled.tsx"
+        }
+      ]
+    },
+    {
+      "name": "why-disabled-ui-sdk",
+      "type": "registry:component",
+      "title": "Why Disabled (UI SDK)",
+      "description": "UI SDK variant of Why Disabled.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/why-disabled.tsx",
+          "type": "registry:lib",
+          "target": "lib/why-disabled.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/why-disabled.tsx",
+          "type": "registry:component",
+          "target": "components/why-disabled.tsx"
+        }
+      ]
+    },
+    {
+      "name": "what-if-field",
+      "type": "registry:component",
+      "title": "What-If Field (Base UI)",
+      "description": "Models speculative numeric changes and previews downstream deltas while isolating committed data until applied.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/lib/what-if-field.tsx",
+          "type": "registry:lib",
+          "target": "lib/what-if-field.tsx"
+        },
+        {
+          "path": "registry/components/what-if-field.tsx",
+          "type": "registry:component",
+          "target": "components/what-if-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "what-if-field-radix",
+      "type": "registry:component",
+      "title": "What-If Field (Radix UI)",
+      "description": "Radix UI variant of What-If Field.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/what-if-field.tsx",
+          "type": "registry:lib",
+          "target": "lib/what-if-field.tsx"
+        },
+        {
+          "path": "registry/components/radix/what-if-field.tsx",
+          "type": "registry:component",
+          "target": "components/what-if-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "what-if-field-ui-sdk",
+      "type": "registry:component",
+      "title": "What-If Field (UI SDK)",
+      "description": "UI SDK variant of What-If Field.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/what-if-field.tsx",
+          "type": "registry:lib",
+          "target": "lib/what-if-field.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/what-if-field.tsx",
+          "type": "registry:component",
+          "target": "components/what-if-field.tsx"
+        }
+      ]
+    },
+    {
+      "name": "task-island",
+      "type": "registry:component",
+      "title": "Task Island (Base UI)",
+      "description": "Compact floating or inline background job tracker with determinate/indeterminate progress, cancel controls, and per-task retry recovery.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/task-island.tsx",
+          "type": "registry:lib",
+          "target": "lib/task-island.tsx"
+        },
+        {
+          "path": "registry/components/task-island.tsx",
+          "type": "registry:component",
+          "target": "components/task-island.tsx"
+        }
+      ]
+    },
+    {
+      "name": "task-island-radix",
+      "type": "registry:component",
+      "title": "Task Island (Radix UI)",
+      "description": "Radix UI variant of Task Island.",
+      "dependencies": ["radix-ui", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/task-island.tsx",
+          "type": "registry:lib",
+          "target": "lib/task-island.tsx"
+        },
+        {
+          "path": "registry/components/radix/task-island.tsx",
+          "type": "registry:component",
+          "target": "components/task-island.tsx"
+        }
+      ]
+    },
+    {
+      "name": "task-island-ui-sdk",
+      "type": "registry:component",
+      "title": "Task Island (UI SDK)",
+      "description": "UI SDK variant of Task Island.",
+      "dependencies": ["@ui-sdk/react", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/task-island.tsx",
+          "type": "registry:lib",
+          "target": "lib/task-island.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/task-island.tsx",
+          "type": "registry:component",
+          "target": "components/task-island.tsx"
+        }
+      ]
     }
   ]
 }

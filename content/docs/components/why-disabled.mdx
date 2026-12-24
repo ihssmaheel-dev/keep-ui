@@ -1,0 +1,154 @@
+---
+title: Why Disabled
+description: Keeps blocked actions keyboard-focusable with aria-disabled, explains unsatisfied requirements, and jumps focus directly to the missing field.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { WhyDisabledPreview } from "@/components/why-disabled-preview";
+
+<PrimitiveTabs />
+
+<WhyDisabledPreview />
+
+## Installation
+
+<ComponentInstall componentName="why-disabled" />
+
+## Layout
+
+```tsx
+import { WhyDisabled } from "@/components/why-disabled";
+
+<WhyDisabled
+  label="Publish invoice"
+  blockers={[
+    {
+      id: "tax-id",
+      label: "Enter a company Tax ID",
+      targetId: "tax-id-input",
+      fieldLabel: "Tax ID",
+      satisfied: false,
+    },
+  ]}
+  onAction={publishInvoice}
+/>
+```
+
+## Examples
+
+### Popover explanation with automatic focus jump
+
+When any blocker has `satisfied: false`, clicking or pressing `Enter` on the `aria-disabled` button opens a requirement list instead of silently doing nothing. Selecting a jump link scrolls smoothly (respecting reduced motion) and moves keyboard focus directly onto `targetId`.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { WhyDisabled } from "@/components/why-disabled";
+
+export function PublishAction({ taxId }: { taxId: string }) {
+  return (
+    <WhyDisabled
+      label="Publish invoice"
+      blockers={[
+        {
+          id: "tax-id",
+          label: "Add company Tax ID before publishing",
+          targetId: "invoice-tax-id",
+          fieldLabel: "Tax ID",
+          satisfied: taxId.trim().length > 0,
+        },
+      ]}
+      onAction={async () => {
+        await submitInvoice();
+      }}
+    />
+  );
+}
+```
+
+### Inline checklist mode
+
+Use `mode="inline"` with `showSatisfied` to render an always-visible verification checklist alongside the primary button on mobile or setup screens.
+
+```tsx
+<WhyDisabled
+  label="Deploy release"
+  mode="inline"
+  showSatisfied
+  blockers={releaseChecks}
+  onAction={triggerDeploy}
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Visible trigger button label. |
+| `blockers` | `readonly WhyDisabledBlocker[]` | — | Requirement items (`id`, `label`, optional `targetId`, `fieldLabel`, `satisfied`). |
+| `mode` | `"popover" \| "inline"` | `"popover"` | Show requirement checklist inside a popover or inline beneath the button. |
+| `open` | `boolean` | — | Controlled disclosure state in popover mode. |
+| `defaultOpen` | `boolean` | `false` | Initial uncontrolled disclosure state. |
+| `onOpenChange` | `(open: boolean) => void` | — | Fires when popover open state toggles. |
+| `onAction` | `() => void \| Promise<void>` | — | Executed only when zero unsatisfied blockers remain. |
+| `onJumpToField` | `(blocker: WhyDisabledBlocker) => void` | — | Called when a blocker jump button is clicked alongside scrolling/focusing `targetId`. |
+| `showSatisfied` | `boolean` | `false` | Include satisfied requirements cleanly inside the checklist. |
+| `status` | `"idle" \| "loading" \| "success" \| "error"` | — | Controlled async action state when enabled. |
+| `errorMessage` | `string` | — | Custom alert message displayed when `status` is `"error"`. |
+| `variant` | `"default" \| "outline" \| "destructive"` | `"default"` | Trigger button visual emphasis. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-blocked]",
+      value: ["true", "false"],
+    },
+    {
+      title: "[data-mode]",
+      value: ["popover", "inline"],
+    },
+    {
+      title: "[data-status]",
+      value: ["idle", "loading", "success", "error"],
+    },
+  ]}
+/>
+
+## Features
+
+### Keyboard-Focusable Blocked State
+
+Replaces native `disabled` with `aria-disabled="true"` when blockers remain so keyboard and screen-reader users can still reach the button, inspect unmet requirements, and jump straight to the input that needs fixing.
+
+### Safe Execution & Error Recovery
+
+Blocks `onAction` completely while requirements remain unmet, prevents duplicate submissions during async promises, and displays inline `role="alert"` recovery messages on failure.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Focuses the action button even while blocked, and navigates into checklist jump links.",
+    },
+    {
+      keys: ["Enter", "Space"],
+      description: "Opens the blocker checklist when blocked, or runs onAction once all blockers pass.",
+    },
+    {
+      keys: ["Escape"],
+      description: "Dismisses the blocker checklist popover and returns focus to the trigger button.",
+    },
+  ]}
+/>
+
+- Attaches `aria-describedby` pointing to a live-maintained summary of missing requirements when blocked.
+- Uses `Popover` primitives across Base UI, Radix UI, and UI SDK (`@base-ui/react/popover`, `radix-ui`, `@ui-sdk/react/popover`).
+- Respects `prefers-reduced-motion` when scrolling to target inputs and animating icons.

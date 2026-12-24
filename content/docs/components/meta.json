@@ -6,6 +6,9 @@
     "copy-button",
     "draft-recovery",
     "history-scrubber",
-    "undo-dock"
+    "task-island",
+    "undo-dock",
+    "what-if-field",
+    "why-disabled"
   ]
 }

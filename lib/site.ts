@@ -12,6 +12,7 @@ export const siteConfig = {
 
 export type ChangeGroup =
   | "See changes"
+  | "Preview changes"
   | "Control changes"
   | "Travel through changes"
   | "Utilities";
@@ -65,6 +66,32 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Restores unsaved form inputs after reload while skipping password/payment fields and expiring stale drafts.",
     group: "Control changes",
     docsPath: "/docs/components/draft-recovery",
+  },
+  {
+    slug: "why-disabled",
+    name: "Why Disabled",
+    description:
+      "Keeps blocked actions focusable with aria-disabled, explains unmet requirements, and jumps straight to the missing field.",
+    group: "Control changes",
+    docsPath: "/docs/components/why-disabled",
+    isNew: true,
+  },
+  {
+    slug: "what-if-field",
+    name: "What-If Field",
+    description:
+      "Models speculative numeric edits with live before-and-after impact deltas while keeping committed values isolated.",
+    group: "Preview changes",
+    docsPath: "/docs/components/what-if-field",
+    isNew: true,
+  },
+  {
+    slug: "task-island",
+    name: "Task Island",
+    description:
+      "Compact background job tracker with determinate and indeterminate progress, cancel controls, and per-task retry recovery.",
+    group: "Control changes",
+    docsPath: "/docs/components/task-island",
     isNew: true,
   },
   {

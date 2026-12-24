@@ -3,9 +3,21 @@ title: Changelog
 description: Latest updates, improvements, and announcements.
 ---
 
-## December 2026 — Draft Recovery
+## December 2026 — Why Disabled, What-If Field & Task Island
 
 <ReleaseMeta date="December 23, 2026" badge="Latest" />
+
+Expanded the core safety and preview lineup with three new components built cleanly across **Base UI**, **Radix UI**, and **UI SDK**:
+
+- **[Why Disabled](/docs/components/why-disabled):** Replaces silent unclickable `disabled` buttons with keyboard-focusable `aria-disabled="true"` triggers, itemized requirement lists (`Popover` or inline checklist), and direct focus jumps to unmet fields.
+- **[What-If Field](/docs/components/what-if-field):** Models numeric changes with synchronized `Slider`, quick presets, and live formatted delta rows while keeping committed values completely untouched until explicit confirmation.
+- **[Task Island](/docs/components/task-island):** Tracks running, queued, completed, and failed background jobs inside a collapsible floating or inline pill with determinate/indeterminate progress, cancel actions, overflow drawers, and isolated per-task retry recovery.
+
+<PackageCommand componentName="why-disabled" />
+
+## December 2026 — Draft Recovery
+
+<ReleaseMeta date="December 23, 2026" />
 
 Added [Draft Recovery](/docs/components/draft-recovery) to restore unsaved form inputs cleanly across reloads while excluding sensitive data automatically. Dirty edits autosave to `localStorage` or `sessionStorage` with a 7-day expiry, strip password/payment/token fields and custom `excludeKeys`, show an expandable before-vs-draft preview, and preserve drafts cleanly if async restoration fails.
 

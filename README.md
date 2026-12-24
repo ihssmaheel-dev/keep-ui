@@ -14,6 +14,9 @@ An open-source component registry built with React, TypeScript, and Tailwind CSS
 | **History Scrubber** | Keyboard-accessible timeline scrubber to inspect diffs across snapshots and restore prior versions. | `history-scrubber` | `history-scrubber-radix` | `history-scrubber-ui-sdk` |
 | **Undo Dock** | Delayed destructive action dock with live countdown, pause on hover/focus, tab-close warning, and retry recovery. | `undo-dock` | `undo-dock-radix` | `undo-dock-ui-sdk` |
 | **Draft Recovery** | Restores unsaved form inputs after reload while skipping password/payment fields and expiring stale drafts. | `draft-recovery` | `draft-recovery-radix` | `draft-recovery-ui-sdk` |
+| **Why Disabled** | Keeps blocked actions focusable with `aria-disabled`, lists missing requirements, and jumps focus to fields. | `why-disabled` | `why-disabled-radix` | `why-disabled-ui-sdk` |
+| **What-If Field** | Models speculative numeric edits with live projected deltas while keeping committed state isolated. | `what-if-field` | `what-if-field-radix` | `what-if-field-ui-sdk` |
+| **Task Island** | Compact background job tracker with determinate/indeterminate progress, cancel, and per-task retry recovery. | `task-island` | `task-island-radix` | `task-island-ui-sdk` |
 | **Copy Button** | Accessible one-click copy trigger with loading, copied, and recoverable error feedback. | `copy-button` | `copy-button-radix` | `copy-button-ui-sdk` |
 
 ## Installation

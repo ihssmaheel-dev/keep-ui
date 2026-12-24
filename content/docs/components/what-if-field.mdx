@@ -1,0 +1,161 @@
+---
+title: What-If Field
+description: Models speculative numeric adjustments and displays live projected deltas while keeping committed state isolated until applied.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { WhatIfFieldPreview } from "@/components/what-if-field-preview";
+
+<PrimitiveTabs />
+
+<WhatIfFieldPreview />
+
+## Installation
+
+<ComponentInstall componentName="what-if-field" />
+
+## Layout
+
+```tsx
+import { WhatIfField } from "@/components/what-if-field";
+
+<WhatIfField
+  label="Licensed seats"
+  committedValue={18}
+  min={5}
+  max={100}
+  unit="seats"
+  impacts={(preview, current) => [
+    {
+      id: "monthly",
+      label: "Monthly invoice",
+      before: current * 29,
+      after: preview * 29,
+      format: "currency",
+    },
+  ]}
+  onApply={saveSeats}
+/>
+```
+
+## Examples
+
+### Modeling volume tiers without mutating committed billing
+
+Users can experiment freely with the numeric field, range slider, or quick preset buttons while `committedValue` stays untouched until explicit confirmation via **Apply change**.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { WhatIfField } from "@/components/what-if-field";
+
+export function SeatScenarioPlanner() {
+  const [seats, setSeats] = React.useState(18);
+
+  return (
+    <WhatIfField
+      label="Licensed seats"
+      committedValue={seats}
+      min={5}
+      max={100}
+      unit="seats"
+      presets={[
+        { label: "18 seats", value: 18 },
+        { label: "25 seats (15% off)", value: 25 },
+        { label: "50 seats", value: 50 },
+      ]}
+      impacts={(preview, current) => [
+        {
+          id: "annual",
+          label: "Annual total",
+          before: current * 29 * 12,
+          after: preview * 29 * 12,
+          format: "currency",
+          polarity: "negative",
+        },
+      ]}
+      onApply={async (nextSeats) => {
+        await updateSubscriptionSeats(nextSeats);
+        setSeats(nextSeats);
+      }}
+    />
+  );
+}
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Parameter name and accessible input label. |
+| `description` | `string` | — | Helper line describing the calculation model. |
+| `committedValue` | `number` | — | Saved baseline value anchored in the header. |
+| `previewValue` | `number` | — | Controlled speculative number. |
+| `defaultPreviewValue` | `number` | `committedValue` | Initial uncontrolled speculative value. |
+| `onPreviewChange` | `(value: number) => void` | — | Fires on slider, preset, or numeric input adjustments. |
+| `min` | `number` | — | Lower bound for clamping and slider range. |
+| `max` | `number` | — | Upper bound for clamping and slider range. |
+| `step` | `number` | `1` | Increment step for input and slider. |
+| `unit` | `string` | — | Unit suffix displayed beside the input and current badge. |
+| `presets` | `readonly WhatIfPreset[]` | — | Quick-select scenario pills (`{ label, value }`). |
+| `impacts` | `readonly WhatIfImpactRow[] \| ((preview, committed) => readonly WhatIfImpactRow[])` | — | Static rows or pure selector deriving `before`, `after`, `format`, and delta `polarity`. |
+| `onApply` | `(nextValue: number) => void \| Promise<void>` | — | Explicit commit handler; async errors keep speculative preview intact. |
+| `onReset` | `() => void` | — | Fires when discarding speculative edits back to `committedValue`. |
+| `showSlider` | `boolean` | `true` | Displays synchronized range slider when `min` and `max` are provided. |
+| `status` | `"idle" \| "applying" \| "applied" \| "error"` | — | Controlled commit state override. |
+| `errorMessage` | `string` | — | Custom error text displayed when `status` is `"error"`. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-previewing]",
+      value: ["true", "false"],
+    },
+    {
+      title: "[data-status]",
+      value: ["idle", "applying", "applied", "error"],
+    },
+    {
+      title: "[data-panel-open]",
+      value: ["present when expanded"],
+    },
+  ]}
+/>
+
+## Features
+
+### Strict Speculative Isolation
+
+Temporary empty strings or intermediate keystrokes never introduce `NaN` into derived math and never trigger `onApply` until the user explicitly confirms.
+
+### Recoverable Commit Errors
+
+If `onApply` rejects, an inline `role="alert"` explains the failure while preserving the modeled scenario and switching **Apply change** to **Retry apply**.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["ArrowLeft", "ArrowRight"],
+      description: "Adjusts the speculative slider in step increments.",
+    },
+    {
+      keys: ["ArrowUp", "ArrowDown"],
+      description: "Increments or decrements the numeric spinbutton input.",
+    },
+    {
+      keys: ["Tab", "Enter"],
+      description: "Moves across presets, breakdown toggle, Reset, and Apply change controls.",
+    },
+  ]}
+/>
+
+- Uses `Slider` and `Collapsible` primitives across Base UI, Radix UI, and UI SDK.
+- Announces reset and apply status transitions politely via `aria-live="polite"`.

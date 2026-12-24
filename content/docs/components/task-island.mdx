@@ -1,0 +1,145 @@
+---
+title: Task Island
+description: Compact floating or inline background job tracker with determinate and indeterminate progress, cancel controls, and per-task retry recovery.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { TaskIslandPreview } from "@/components/task-island-preview";
+
+<PrimitiveTabs />
+
+<TaskIslandPreview />
+
+## Installation
+
+<ComponentInstall componentName="task-island" />
+
+## Layout
+
+```tsx
+import { TaskIsland } from "@/components/task-island";
+
+<TaskIsland
+  title="Background jobs"
+  tasks={jobs}
+  onCancel={cancelJob}
+  onRetry={retryJob}
+  onDismiss={dismissJob}
+/>
+```
+
+## Examples
+
+### Floating background task queue with retry recovery
+
+Keep long-running exports and batch imports visible in a single collapsible island that never drops failures silently when an operation rejects.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { TaskIsland, type TaskIslandItem } from "@/components/task-island";
+
+export function ExportTracker() {
+  const [tasks, setTasks] = React.useState<TaskIslandItem[]>([]);
+
+  return (
+    <TaskIsland
+      position="floating"
+      maxVisible={3}
+      tasks={tasks}
+      onCancel={async (task) => {
+        await abortUpload(task.id);
+      }}
+      onRetry={async (task) => {
+        await restartUpload(task.id);
+      }}
+      onClearCompleted={() => {
+        setTasks((prev) => prev.filter((t) => t.status !== "completed"));
+      }}
+    />
+  );
+}
+```
+
+### Inline card with overflow collapse
+
+Embed `position="inline"` inside a dashboard panel or settings page to display active progress alongside main content.
+
+```tsx
+<TaskIsland
+  position="inline"
+  maxVisible={2}
+  hideWhenEmpty={false}
+  tasks={tasks}
+  onRetry={retryJob}
+/>
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tasks` | `readonly TaskIslandItem<T>[]` | — | Ordered tasks (`id`, `title`, `detail`, `status`, `progress`, `cancellable`, `retryable`, `errorMessage`). |
+| `position` | `"floating" \| "inline"` | `"floating"` | Fixed bottom-right island or inline flow card. |
+| `expanded` | `boolean` | — | Controlled drawer disclosure state. |
+| `defaultExpanded` | `boolean` | `true` | Initial uncontrolled disclosure state. |
+| `onExpandedChange` | `(expanded: boolean) => void` | — | Fires when collapsing or expanding the task list. |
+| `maxVisible` | `number` | `4` | Maximum rows before collapsing extra items behind an overflow toggle. |
+| `onCancel` | `(task: TaskIslandItem<T>) => void \| Promise<void>` | — | Fires when cancelling a queued or running task. |
+| `onRetry` | `(task: TaskIslandItem<T>) => void \| Promise<void>` | — | Fires when retrying a failed task; async rejections keep errors visible. |
+| `onDismiss` | `(task: TaskIslandItem<T>) => void` | — | Fires when dismissing a completed, cancelled, or failed row. |
+| `onClearCompleted` | `() => void` | — | Fires when clearing finished/cancelled items from the header. |
+| `hideWhenEmpty` | `boolean` | `true` | Returns `null` when `tasks` is empty. |
+| `title` | `string` | — | Optional island heading; defaults to a live status summary. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-position]",
+      value: ["floating", "inline"],
+    },
+    {
+      title: "[data-expanded]",
+      value: ["true", "false"],
+    },
+    {
+      title: "[data-task-status]",
+      value: ["queued", "running", "completed", "failed", "cancelled"],
+    },
+  ]}
+/>
+
+## Features
+
+### Per-Task Failure Isolation
+
+Each row maintains independent busy state (`retrying` / `cancelling`) and displays inline `role="alert"` error details so retrying one job never blocks or clears sibling tasks.
+
+### Mobile-Safe Floating Layout
+
+Uses `w-[calc(100vw-2rem)] sm:max-w-md` when `position="floating"` so action controls and progress bars wrap cleanly at 320px viewports.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus across Clear done, drawer toggle, per-task Cancel/Retry/Dismiss, and overflow buttons.",
+    },
+    {
+      keys: ["Enter", "Space"],
+      description: "Toggles drawer expansion or invokes the focused task control.",
+    },
+  ]}
+/>
+
+- Uses native `Progress` and `Collapsible` primitives across Base UI, Radix UI, and UI SDK.
+- Prevents label ambiguity by including task names in per-row action `aria-label` attributes (`Cancel: <title>`, `Retry: <title>`, `Dismiss: <title>`).
+- Respects `prefers-reduced-motion` across spinner and progress bar transitions.

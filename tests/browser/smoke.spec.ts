@@ -187,6 +187,48 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     const draftRecoveryAxe = await new AxeBuilder({ page }).analyze();
     expect(draftRecoveryAxe.violations).toEqual([]);
 
+    // Test Why Disabled across variants + axe
+    await page.goto("/docs/components/why-disabled");
+    await expect(
+      page.getByRole("heading", { name: "Why Disabled", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/why-disabled-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/why-disabled-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/why-disabled\.json/)).toBeVisible();
+    const whyDisabledAxe = await new AxeBuilder({ page }).analyze();
+    expect(whyDisabledAxe.violations).toEqual([]);
+
+    // Test What-If Field across variants + axe
+    await page.goto("/docs/components/what-if-field");
+    await expect(
+      page.getByRole("heading", { name: "What-If Field", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/what-if-field-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/what-if-field-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/what-if-field\.json/)).toBeVisible();
+    const whatIfAxe = await new AxeBuilder({ page }).analyze();
+    expect(whatIfAxe.violations).toEqual([]);
+
+    // Test Task Island across variants + axe
+    await page.goto("/docs/components/task-island");
+    await expect(
+      page.getByRole("heading", { name: "Task Island", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/task-island-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/task-island-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/task-island\.json/)).toBeVisible();
+    const taskIslandAxe = await new AxeBuilder({ page }).analyze();
+    expect(taskIslandAxe.violations).toEqual([]);
+
     // Test Copy Button across Base UI, Radix UI, UI SDK + Ctrl+K search
     await page.goto("/docs/components/copy-button");
     await expect(
@@ -298,6 +340,15 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
         "draft-recovery",
         "draft-recovery-radix",
         "draft-recovery-ui-sdk",
+        "why-disabled",
+        "why-disabled-radix",
+        "why-disabled-ui-sdk",
+        "what-if-field",
+        "what-if-field-radix",
+        "what-if-field-ui-sdk",
+        "task-island",
+        "task-island-radix",
+        "task-island-ui-sdk",
         "copy-button",
         "copy-button-radix",
         "copy-button-ui-sdk",
@@ -320,6 +371,15 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
       "draft-recovery",
       "draft-recovery-radix",
       "draft-recovery-ui-sdk",
+      "why-disabled",
+      "why-disabled-radix",
+      "why-disabled-ui-sdk",
+      "what-if-field",
+      "what-if-field-radix",
+      "what-if-field-ui-sdk",
+      "task-island",
+      "task-island-radix",
+      "task-island-ui-sdk",
       "copy-button",
       "copy-button-radix",
       "copy-button-ui-sdk",

@@ -25,6 +25,9 @@
       "@/lib/history-scrubber": ["./registry/lib/history-scrubber"],
       "@/lib/undo-dock": ["./registry/lib/undo-dock"],
       "@/lib/draft-recovery": ["./registry/lib/draft-recovery"],
+      "@/lib/why-disabled": ["./registry/lib/why-disabled"],
+      "@/lib/what-if-field": ["./registry/lib/what-if-field"],
+      "@/lib/task-island": ["./registry/lib/task-island"],
       "@/hooks/use-copy-action": ["./registry/hooks/use-copy-action"],
       "@/*": ["./*"]
     }

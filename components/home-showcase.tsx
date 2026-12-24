@@ -11,7 +11,10 @@ import { ChangeReviewBar } from "@/registry/components/change-review-bar";
 import { CopyButton } from "@/registry/components/copy-button";
 import { DraftRecovery } from "@/registry/components/draft-recovery";
 import { HistoryScrubber } from "@/registry/components/history-scrubber";
+import { TaskIsland } from "@/registry/components/task-island";
 import { UndoDock } from "@/registry/components/undo-dock";
+import { WhatIfField } from "@/registry/components/what-if-field";
+import { WhyDisabled } from "@/registry/components/why-disabled";
 
 const HERO_REVISIONS = [
   {
@@ -241,6 +244,63 @@ export function HomeBentoCatalog() {
                 showPreview={false}
                 onRestore={() => {}}
                 onDiscard={() => {}}
+              />
+            </div>
+          ) : item.slug === "why-disabled" ? (
+            <div className="mt-5">
+              <WhyDisabled
+                label="Publish invoice"
+                mode="inline"
+                blockers={[
+                  {
+                    id: "tax",
+                    label: "Add company VAT / Tax ID",
+                    fieldLabel: "Tax ID",
+                    satisfied: false,
+                  },
+                ]}
+                onAction={() => {}}
+              />
+            </div>
+          ) : item.slug === "what-if-field" ? (
+            <div className="mt-5">
+              <WhatIfField
+                label="Licensed seats"
+                committedValue={18}
+                defaultPreviewValue={25}
+                min={5}
+                max={60}
+                unit="seats"
+                showSlider={false}
+                impacts={(preview, current) => [
+                  {
+                    id: "monthly",
+                    label: "Monthly total",
+                    before: current * 29,
+                    after: preview * 29,
+                    format: "currency",
+                  },
+                ]}
+                onApply={() => {}}
+              />
+            </div>
+          ) : item.slug === "task-island" ? (
+            <div className="mt-5">
+              <TaskIsland
+                position="inline"
+                title="Background jobs"
+                defaultExpanded
+                tasks={[
+                  {
+                    id: "home-export",
+                    title: "Export Q4 ledger CSV",
+                    detail: "70% complete",
+                    status: "running",
+                    progress: 70,
+                    cancellable: true,
+                  },
+                ]}
+                onCancel={() => {}}
               />
             </div>
           ) : (
