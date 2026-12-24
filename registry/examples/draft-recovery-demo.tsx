@@ -4,6 +4,7 @@ import * as React from "react";
 import { RotateCcw, Sparkles } from "lucide-react";
 import type { PrimitiveBase } from "@/components/component-doc-provider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { DraftRecovery as BaseDraftRecovery } from "@/registry/components/draft-recovery";
 import { DraftRecovery as RadixDraftRecovery } from "@/registry/components/radix/draft-recovery";
 import { DraftRecovery as UISdkDraftRecovery } from "@/registry/components/ui-sdk/draft-recovery";
@@ -175,7 +176,7 @@ export function DraftRecoveryDemo({
             >
               Workspace name
             </label>
-            <input
+            <Input
               id="draft-demo-company"
               type="text"
               value={formValues.company}
@@ -185,7 +186,7 @@ export function DraftRecoveryDemo({
                   company: event.target.value,
                 }))
               }
-              className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="bg-background text-xs"
             />
           </div>
 
@@ -196,7 +197,7 @@ export function DraftRecoveryDemo({
             >
               Licensed seats
             </label>
-            <input
+            <Input
               id="draft-demo-seats"
               type="number"
               min={1}
@@ -207,7 +208,7 @@ export function DraftRecoveryDemo({
                   seats: Number(event.target.value) || 1,
                 }))
               }
-              className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="bg-background text-xs"
             />
           </div>
 
@@ -242,7 +243,7 @@ export function DraftRecoveryDemo({
             >
               Billing contact
             </label>
-            <input
+            <Input
               id="draft-demo-email"
               type="email"
               value={formValues.billingEmail}
@@ -252,7 +253,7 @@ export function DraftRecoveryDemo({
                   billingEmail: event.target.value,
                 }))
               }
-              className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="bg-background text-xs"
             />
           </div>
 
@@ -263,7 +264,7 @@ export function DraftRecoveryDemo({
             >
               Signing secret (auto-excluded from drafts)
             </label>
-            <input
+            <Input
               id="draft-demo-token"
               type="password"
               placeholder="whsec_••••••••••••••••"
@@ -274,7 +275,7 @@ export function DraftRecoveryDemo({
                   apiToken: event.target.value,
                 }))
               }
-              className="h-8 w-full rounded-md border border-input bg-background px-2.5 font-mono text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="bg-background font-mono text-xs"
             />
           </div>
         </div>

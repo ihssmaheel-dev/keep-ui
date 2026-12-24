@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import type { PrimitiveBase } from "@/components/component-doc-provider";
+import { Input } from "@/components/ui/input";
 import { ChangeReviewBar as BaseChangeReviewBar } from "@/registry/components/change-review-bar";
 import { ChangeReviewBar as RadixChangeReviewBar } from "@/registry/components/radix/change-review-bar";
 import { ChangeReviewBar as UISdkChangeReviewBar } from "@/registry/components/ui-sdk/change-review-bar";
@@ -99,7 +100,7 @@ export function ChangeReviewBarDemo({
             <span className="block text-xs font-medium text-muted-foreground">
               Seats
             </span>
-            <input
+            <Input
               type="number"
               min={1}
               max={500}
@@ -110,7 +111,7 @@ export function ChangeReviewBarDemo({
                   setDraft((prev) => ({ ...prev, seats: parsed }));
                 }
               }}
-              className="h-8 w-full rounded-lg border bg-background px-2.5 font-mono text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="bg-background font-mono text-xs"
             />
           </label>
 

@@ -15,6 +15,8 @@ export default defineConfig({
       "@/lib/why-disabled": path.resolve(import.meta.dirname, "registry/lib/why-disabled.tsx"),
       "@/lib/what-if-field": path.resolve(import.meta.dirname, "registry/lib/what-if-field.tsx"),
       "@/lib/task-island": path.resolve(import.meta.dirname, "registry/lib/task-island.tsx"),
+      "@/lib/repeat-my-edit": path.resolve(import.meta.dirname, "registry/lib/repeat-my-edit.tsx"),
+      "@/lib/paste-to-form": path.resolve(import.meta.dirname, "registry/lib/paste-to-form.tsx"),
       "@/hooks/use-copy-action": path.resolve(import.meta.dirname, "registry/hooks/use-copy-action.ts"),
       "@": path.resolve(import.meta.dirname, "."),
     },

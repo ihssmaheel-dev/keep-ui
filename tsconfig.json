@@ -28,6 +28,8 @@
       "@/lib/why-disabled": ["./registry/lib/why-disabled"],
       "@/lib/what-if-field": ["./registry/lib/what-if-field"],
       "@/lib/task-island": ["./registry/lib/task-island"],
+      "@/lib/repeat-my-edit": ["./registry/lib/repeat-my-edit"],
+      "@/lib/paste-to-form": ["./registry/lib/paste-to-form"],
       "@/hooks/use-copy-action": ["./registry/hooks/use-copy-action"],
       "@/*": ["./*"]
     }

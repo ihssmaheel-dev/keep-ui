@@ -1,0 +1,139 @@
+---
+title: Repeat My Edit
+description: Propagates a single row or field edit across matching rows with per-row before/after diffs, selective checkboxes, and partial failure recovery.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { RepeatMyEditPreview } from "@/components/repeat-my-edit-preview";
+
+<PrimitiveTabs />
+
+<RepeatMyEditPreview />
+
+## Installation
+
+<ComponentInstall componentName="repeat-my-edit" />
+
+## Layout
+
+```tsx
+import { RepeatMyEdit } from "@/components/repeat-my-edit";
+
+<RepeatMyEdit
+  sourceEdit={{
+    field: "paymentTerms",
+    fieldLabel: "Payment terms",
+    sourceRowLabel: "INV-2026-0842",
+    before: "Net 15",
+    after: "Net 30",
+  }}
+  candidates={matchingRows}
+  onApply={applyToSelectedRows}
+/>
+```
+
+## Examples
+
+### Partial failure isolation and retry
+
+Return `{ succeededIds, failed }` from `onApply` so rows that succeeded transition to `Updated` immediately while failed rows remain selected for `Retry N failed`.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import {
+  RepeatMyEdit,
+  type RepeatEditCandidate,
+} from "@/components/repeat-my-edit";
+
+export function BatchTermsPrompt({
+  rows,
+}: {
+  rows: RepeatEditCandidate[];
+}) {
+  return (
+    <RepeatMyEdit
+      sourceEdit={{
+        field: "paymentTerms",
+        fieldLabel: "Payment terms",
+        before: "Net 15",
+        after: "Net 30",
+      }}
+      candidates={rows}
+      onApply={async (targets) => {
+        return await bulkUpdateInvoices(targets);
+      }}
+    />
+  );
+}
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `sourceEdit` | `RepeatMyEditSourceEdit` | — | Source field, label, and `before` / `after` values being repeated. |
+| `candidates` | `readonly RepeatEditCandidate<T>[]` | — | Matching target rows with `id`, `label`, `currentValue`, and optional `matchedBy` tag. |
+| `selectedIds` | `readonly string[]` | — | Controlled selected candidate row IDs. |
+| `defaultSelectedIds` | `readonly string[]` | — | Uncontrolled initial selection (defaults to `recommended !== false` rows). |
+| `onSelectedIdsChange` | `(ids: string[]) => void` | — | Fires when checkboxes or Select all change. |
+| `onApply` | `(targets, edit) => Promise<RepeatEditApplyResult \| void> \| void` | — | Applies edit to selected rows; return `{ succeededIds, failed }` for granular recovery. |
+| `onRetryFailed` | `(failedTargets, edit) => Promise<RepeatEditApplyResult \| void> \| void` | — | Optional dedicated handler for retrying failed rows (defaults to `onApply`). |
+| `onDiscard` | `() => void` | — | Fires when dismissing the batch prompt. |
+| `formatValue` | `(value: unknown) => string` | `formatScalar` | Custom formatter for `before` and `after` values. |
+| `mode` | `"inline" \| "floating"` | `"inline"` | Inline panel or bottom-right floating prompt. |
+| `maxVisible` | `number` | `5` | Maximum visible candidate rows before collapsing extras behind a drawer. |
+| `status` | `"idle" \| "applying" \| "partial" \| "applied" \| "error"` | — | Controlled batch execution state. |
+| `hideWhenEmpty` | `boolean` | `true` | Returns `null` when `candidates` is empty. |
+| `title` | `string` | — | Optional panel heading override. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-mode]",
+      value: ["inline", "floating"],
+    },
+    {
+      title: "[data-status]",
+      value: ["idle", "applying", "partial", "applied", "error"],
+    },
+    {
+      title: "[data-row-status]",
+      value: ["idle", "selected", "updated", "failed"],
+    },
+  ]}
+/>
+
+## Features
+
+### Per-Row Before & After Diffs
+
+Each candidate row compares `currentValue` against `sourceEdit.after` so users see exact deltas or `Already matches` before clicking Apply.
+
+### Non-Duplicating Retry Recovery
+
+Succeeded rows leave the pending queue immediately while failed rows display their individual error reason and a consolidated `role="alert"`, ensuring `Retry N failed` never re-runs already updated rows.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Moves focus between row checkboxes, overflow toggle, Select all, Dismiss, and Apply controls.",
+    },
+    {
+      keys: ["Space", "Enter"],
+      description: "Toggles candidate row selection or triggers batch Apply / Retry actions.",
+    },
+  ]}
+/>
+
+- Uses `Checkbox` and `Collapsible` primitives across Base UI, Radix UI, and UI SDK.
+- Announces completion counts and failure reasons via `aria-live="polite"` and `role="alert"`.

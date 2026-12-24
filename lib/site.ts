@@ -74,7 +74,6 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Keeps blocked actions focusable with aria-disabled, explains unmet requirements, and jumps straight to the missing field.",
     group: "Control changes",
     docsPath: "/docs/components/why-disabled",
-    isNew: true,
   },
   {
     slug: "what-if-field",
@@ -83,7 +82,6 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Models speculative numeric edits with live before-and-after impact deltas while keeping committed values isolated.",
     group: "Preview changes",
     docsPath: "/docs/components/what-if-field",
-    isNew: true,
   },
   {
     slug: "task-island",
@@ -92,6 +90,23 @@ export const registryCatalog: RegistryCatalogItem[] = [
       "Compact background job tracker with determinate and indeterminate progress, cancel controls, and per-task retry recovery.",
     group: "Control changes",
     docsPath: "/docs/components/task-island",
+  },
+  {
+    slug: "repeat-my-edit",
+    name: "Repeat My Edit",
+    description:
+      "Applies one row or field edit across matching rows with before/after diff previews and partial failure recovery.",
+    group: "Control changes",
+    docsPath: "/docs/components/repeat-my-edit",
+    isNew: true,
+  },
+  {
+    slug: "paste-to-form",
+    name: "Paste to Form",
+    description:
+      "Parses pasted structured text into form fields deterministically without silent guessing.",
+    group: "Preview changes",
+    docsPath: "/docs/components/paste-to-form",
     isNew: true,
   },
   {

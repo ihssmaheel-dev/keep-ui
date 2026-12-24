@@ -16,6 +16,7 @@ import {
 } from "@ui-sdk/react/slider";
 import { cva } from "class-variance-authority";
 import { ChevronDown, Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import {
   WhatIfFooterError,
   WhatIfHeader,
@@ -129,7 +130,7 @@ export function WhatIfField({
             <label htmlFor={model.inputId} className="sr-only">
               {label}
             </label>
-            <input
+            <Input
               id={model.inputId}
               type="number"
               min={min}
@@ -138,7 +139,7 @@ export function WhatIfField({
               value={model.inputText}
               onChange={(event) => model.handleInputChange(event.target.value)}
               onBlur={model.handleInputBlur}
-              className="h-8 w-28 rounded-md border border-input bg-background px-2.5 font-mono text-xs tabular-nums text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="w-28 bg-background font-mono text-xs tabular-nums"
             />
             {unit ? (
               <span className="text-xs text-muted-foreground">{unit}</span>

@@ -11,6 +11,8 @@ import { ChangeReviewBar } from "@/registry/components/change-review-bar";
 import { CopyButton } from "@/registry/components/copy-button";
 import { DraftRecovery } from "@/registry/components/draft-recovery";
 import { HistoryScrubber } from "@/registry/components/history-scrubber";
+import { PasteToForm } from "@/registry/components/paste-to-form";
+import { RepeatMyEdit } from "@/registry/components/repeat-my-edit";
 import { TaskIsland } from "@/registry/components/task-island";
 import { UndoDock } from "@/registry/components/undo-dock";
 import { WhatIfField } from "@/registry/components/what-if-field";
@@ -301,6 +303,40 @@ export function HomeBentoCatalog() {
                   },
                 ]}
                 onCancel={() => {}}
+              />
+            </div>
+          ) : item.slug === "repeat-my-edit" ? (
+            <div className="mt-5">
+              <RepeatMyEdit
+                sourceEdit={{
+                  field: "terms",
+                  fieldLabel: "Terms",
+                  before: "Net 15",
+                  after: "Net 30",
+                }}
+                candidates={[
+                  {
+                    id: "home-r1",
+                    label: "INV-2026-0843 · Northwind",
+                    currentValue: "Net 15",
+                  },
+                ]}
+                onApply={() => {}}
+              />
+            </div>
+          ) : item.slug === "paste-to-form" ? (
+            <div className="mt-5">
+              <PasteToForm
+                showPasteInput={false}
+                fields={[
+                  { name: "company", label: "Company" },
+                  { name: "billingEmail", label: "Billing email", kind: "email" },
+                  { name: "backupEmail", label: "Backup email", kind: "email" },
+                ]}
+                defaultPastedText={
+                  "Company: Northwind\nap@northwind.example"
+                }
+                onApply={() => {}}
               />
             </div>
           ) : (

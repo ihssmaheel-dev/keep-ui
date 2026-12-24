@@ -487,7 +487,7 @@
       "title": "What-If Field (Base UI)",
       "description": "Models speculative numeric changes and previews downstream deltas while isolating committed data until applied.",
       "dependencies": ["@base-ui/react", "lucide-react"],
-      "registryDependencies": ["button"],
+      "registryDependencies": ["button", "input"],
       "files": [
         {
           "path": "registry/lib/what-if-field.tsx",
@@ -507,6 +507,7 @@
       "title": "What-If Field (Radix UI)",
       "description": "Radix UI variant of What-If Field.",
       "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "registryDependencies": ["input"],
       "files": [
         {
           "path": "registry/lib/what-if-field.tsx",
@@ -526,6 +527,7 @@
       "title": "What-If Field (UI SDK)",
       "description": "UI SDK variant of What-If Field.",
       "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "registryDependencies": ["input"],
       "files": [
         {
           "path": "registry/lib/what-if-field.tsx",
@@ -593,6 +595,139 @@
           "path": "registry/components/ui-sdk/task-island.tsx",
           "type": "registry:component",
           "target": "components/task-island.tsx"
+        }
+      ]
+    },
+    {
+      "name": "repeat-my-edit",
+      "type": "registry:component",
+      "title": "Repeat My Edit (Base UI)",
+      "description": "Applies a single row or field edit to matching rows with before/after preview, checkboxes, and partial failure recovery.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/repeat-my-edit.tsx",
+          "type": "registry:lib",
+          "target": "lib/repeat-my-edit.tsx"
+        },
+        {
+          "path": "registry/components/repeat-my-edit.tsx",
+          "type": "registry:component",
+          "target": "components/repeat-my-edit.tsx"
+        }
+      ]
+    },
+    {
+      "name": "repeat-my-edit-radix",
+      "type": "registry:component",
+      "title": "Repeat My Edit (Radix UI)",
+      "description": "Radix UI variant of Repeat My Edit.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/repeat-my-edit.tsx",
+          "type": "registry:lib",
+          "target": "lib/repeat-my-edit.tsx"
+        },
+        {
+          "path": "registry/components/radix/repeat-my-edit.tsx",
+          "type": "registry:component",
+          "target": "components/repeat-my-edit.tsx"
+        }
+      ]
+    },
+    {
+      "name": "repeat-my-edit-ui-sdk",
+      "type": "registry:component",
+      "title": "Repeat My Edit (UI SDK)",
+      "description": "UI SDK variant of Repeat My Edit.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "files": [
+        {
+          "path": "registry/lib/diff.ts",
+          "type": "registry:lib",
+          "target": "lib/diff.ts"
+        },
+        {
+          "path": "registry/lib/repeat-my-edit.tsx",
+          "type": "registry:lib",
+          "target": "lib/repeat-my-edit.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/repeat-my-edit.tsx",
+          "type": "registry:component",
+          "target": "components/repeat-my-edit.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paste-to-form",
+      "type": "registry:component",
+      "title": "Paste to Form (Base UI)",
+      "description": "Parses pasted structured text into form fields deterministically without guessing silently.",
+      "dependencies": ["@base-ui/react", "lucide-react"],
+      "registryDependencies": ["button", "textarea"],
+      "files": [
+        {
+          "path": "registry/lib/paste-to-form.tsx",
+          "type": "registry:lib",
+          "target": "lib/paste-to-form.tsx"
+        },
+        {
+          "path": "registry/components/paste-to-form.tsx",
+          "type": "registry:component",
+          "target": "components/paste-to-form.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paste-to-form-radix",
+      "type": "registry:component",
+      "title": "Paste to Form (Radix UI)",
+      "description": "Radix UI variant of Paste to Form.",
+      "dependencies": ["radix-ui", "class-variance-authority", "lucide-react"],
+      "registryDependencies": ["textarea"],
+      "files": [
+        {
+          "path": "registry/lib/paste-to-form.tsx",
+          "type": "registry:lib",
+          "target": "lib/paste-to-form.tsx"
+        },
+        {
+          "path": "registry/components/radix/paste-to-form.tsx",
+          "type": "registry:component",
+          "target": "components/paste-to-form.tsx"
+        }
+      ]
+    },
+    {
+      "name": "paste-to-form-ui-sdk",
+      "type": "registry:component",
+      "title": "Paste to Form (UI SDK)",
+      "description": "UI SDK variant of Paste to Form.",
+      "dependencies": ["@ui-sdk/react", "class-variance-authority", "lucide-react"],
+      "registryDependencies": ["textarea"],
+      "files": [
+        {
+          "path": "registry/lib/paste-to-form.tsx",
+          "type": "registry:lib",
+          "target": "lib/paste-to-form.tsx"
+        },
+        {
+          "path": "registry/components/ui-sdk/paste-to-form.tsx",
+          "type": "registry:component",
+          "target": "components/paste-to-form.tsx"
         }
       ]
     }

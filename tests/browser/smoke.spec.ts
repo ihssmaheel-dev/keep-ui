@@ -39,7 +39,6 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
 
   test("docs components directory links directly in 1 click, and primitive + style tabs work", async ({
     page,
-    request,
   }) => {
     await page.goto("/docs/components");
     await expect(
@@ -186,7 +185,11 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     await expect(page.getByText(/draft-recovery\.json/)).toBeVisible();
     const draftRecoveryAxe = await new AxeBuilder({ page }).analyze();
     expect(draftRecoveryAxe.violations).toEqual([]);
+  });
 
+  test("safety, preview, and batch component doc pages switch variants and pass axe", async ({
+    page,
+  }) => {
     // Test Why Disabled across variants + axe
     await page.goto("/docs/components/why-disabled");
     await expect(
@@ -229,6 +232,39 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
     const taskIslandAxe = await new AxeBuilder({ page }).analyze();
     expect(taskIslandAxe.violations).toEqual([]);
 
+    // Test Repeat My Edit across variants + axe
+    await page.goto("/docs/components/repeat-my-edit");
+    await expect(
+      page.getByRole("heading", { name: "Repeat My Edit", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/repeat-my-edit-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/repeat-my-edit-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/repeat-my-edit\.json/)).toBeVisible();
+    const repeatAxe = await new AxeBuilder({ page }).analyze();
+    expect(repeatAxe.violations).toEqual([]);
+
+    // Test Paste to Form across variants + axe
+    await page.goto("/docs/components/paste-to-form");
+    await expect(
+      page.getByRole("heading", { name: "Paste to Form", level: 1 }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Radix UI" }).click();
+    await expect(page.getByText(/paste-to-form-radix\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "UI SDK" }).click();
+    await expect(page.getByText(/paste-to-form-ui-sdk\.json/)).toBeVisible();
+    await page.getByRole("tab", { name: "Base UI" }).click();
+    await expect(page.getByText(/paste-to-form\.json/)).toBeVisible();
+    const pasteAxe = await new AxeBuilder({ page }).analyze();
+    expect(pasteAxe.violations).toEqual([]);
+  });
+
+  test("copy-button docs, search dialog, and manual install switch work", async ({
+    page,
+    request,
+  }) => {
     // Test Copy Button across Base UI, Radix UI, UI SDK + Ctrl+K search
     await page.goto("/docs/components/copy-button");
     await expect(
@@ -349,6 +385,12 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
         "task-island",
         "task-island-radix",
         "task-island-ui-sdk",
+        "repeat-my-edit",
+        "repeat-my-edit-radix",
+        "repeat-my-edit-ui-sdk",
+        "paste-to-form",
+        "paste-to-form-radix",
+        "paste-to-form-ui-sdk",
         "copy-button",
         "copy-button-radix",
         "copy-button-ui-sdk",
@@ -380,6 +422,12 @@ test.describe("Keep UI site & docs smoke & accessibility", () => {
       "task-island",
       "task-island-radix",
       "task-island-ui-sdk",
+      "repeat-my-edit",
+      "repeat-my-edit-radix",
+      "repeat-my-edit-ui-sdk",
+      "paste-to-form",
+      "paste-to-form-radix",
+      "paste-to-form-ui-sdk",
       "copy-button",
       "copy-button-radix",
       "copy-button-ui-sdk",

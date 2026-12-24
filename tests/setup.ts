@@ -10,6 +10,10 @@ if (typeof globalThis.ResizeObserver === "undefined") {
   };
 }
 
+if (typeof globalThis.PointerEvent === "undefined") {
+  globalThis.PointerEvent = MouseEvent as typeof PointerEvent;
+}
+
 afterEach(() => {
   cleanup();
 });

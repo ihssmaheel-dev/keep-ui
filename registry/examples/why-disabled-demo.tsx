@@ -4,6 +4,7 @@ import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import type { PrimitiveBase } from "@/components/component-doc-provider";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { WhyDisabled as BaseWhyDisabled } from "@/registry/components/why-disabled";
 import { WhyDisabled as RadixWhyDisabled } from "@/registry/components/radix/why-disabled";
 import { WhyDisabled as UISdkWhyDisabled } from "@/registry/components/ui-sdk/why-disabled";
@@ -130,13 +131,13 @@ export function WhyDisabledDemo({
             >
               Tax ID
             </label>
-            <input
+            <Input
               id="why-demo-tax-id"
               type="text"
               placeholder="e.g. US-94-281044"
               value={taxId}
               onChange={(event) => setTaxId(event.target.value)}
-              className="h-8 w-full rounded-md border border-input bg-background px-2.5 font-mono text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="bg-background font-mono text-xs"
             />
           </div>
 
@@ -147,12 +148,12 @@ export function WhyDisabledDemo({
             >
               Billing email
             </label>
-            <input
+            <Input
               id="why-demo-email"
               type="email"
               value={billingEmail}
               onChange={(event) => setBillingEmail(event.target.value)}
-              className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="bg-background text-xs"
             />
           </div>
 

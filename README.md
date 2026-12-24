@@ -17,6 +17,8 @@ An open-source component registry built with React, TypeScript, and Tailwind CSS
 | **Why Disabled** | Keeps blocked actions focusable with `aria-disabled`, lists missing requirements, and jumps focus to fields. | `why-disabled` | `why-disabled-radix` | `why-disabled-ui-sdk` |
 | **What-If Field** | Models speculative numeric edits with live projected deltas while keeping committed state isolated. | `what-if-field` | `what-if-field-radix` | `what-if-field-ui-sdk` |
 | **Task Island** | Compact background job tracker with determinate/indeterminate progress, cancel, and per-task retry recovery. | `task-island` | `task-island-radix` | `task-island-ui-sdk` |
+| **Repeat My Edit** | Propagates one field edit to matching rows with before/after preview and partial failure recovery. | `repeat-my-edit` | `repeat-my-edit-radix` | `repeat-my-edit-ui-sdk` |
+| **Paste to Form** | Deterministically maps pasted structured text to form fields without silent guessing. | `paste-to-form` | `paste-to-form-radix` | `paste-to-form-ui-sdk` |
 | **Copy Button** | Accessible one-click copy trigger with loading, copied, and recoverable error feedback. | `copy-button` | `copy-button-radix` | `copy-button-ui-sdk` |
 
 ## Installation

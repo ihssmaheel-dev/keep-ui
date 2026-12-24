@@ -1,0 +1,133 @@
+---
+title: Paste to Form
+description: Parses pasted structured text into form fields deterministically without guessing silently, flagging ambiguous values and keeping unmatched lines visible.
+---
+
+import { ComponentInstall } from "@/components/component-install";
+import { PrimitiveTabs } from "@/components/component-doc-provider";
+import { PasteToFormPreview } from "@/components/paste-to-form-preview";
+
+<PrimitiveTabs />
+
+<PasteToFormPreview />
+
+## Installation
+
+<ComponentInstall componentName="paste-to-form" />
+
+## Layout
+
+```tsx
+import { PasteToForm } from "@/components/paste-to-form";
+
+<PasteToForm
+  fields={[
+    { name: "company", label: "Company", aliases: ["client"] },
+    { name: "email", label: "Email", kind: "email" },
+    { name: "phone", label: "Phone", kind: "phone" },
+    { name: "dueDate", label: "Due date", kind: "date" },
+  ]}
+  onApply={(values) => setFormValues((prev) => ({ ...prev, ...values }))}
+/>
+```
+
+## Examples
+
+### Zero-guess parsing for ambiguous fields
+
+When multiple compatible fields exist (for example both `billingEmail` and `backupEmail`), `parseStructuredText` marks the match **Ambiguous — needs pick** and leaves it unchecked until the user explicitly chooses a destination field.
+
+```tsx
+"use client";
+
+import * as React from "react";
+import { PasteToForm, type PasteTargetField } from "@/components/paste-to-form";
+
+const CONTACT_FIELDS: PasteTargetField[] = [
+  { name: "company", label: "Company", aliases: ["organization"] },
+  { name: "billingEmail", label: "Billing email", kind: "email" },
+  { name: "backupEmail", label: "Backup email", kind: "email" },
+  { name: "phone", label: "Phone", kind: "phone" },
+  { name: "dueDate", label: "Due date", kind: "date" },
+];
+
+export function SmartInvoicePaste({
+  onFill,
+}: {
+  onFill: (patch: Record<string, string>) => void;
+}) {
+  return (
+    <PasteToForm
+      fields={CONTACT_FIELDS}
+      onApply={async (values) => {
+        onFill(values);
+      }}
+    />
+  );
+}
+```
+
+## API Reference
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `fields` | `readonly PasteTargetField[]` | — | Destination field schema (`name`, `label`, `kind`, `aliases`, `currentValue`). |
+| `pastedText` | `string` | — | Controlled raw pasted text. |
+| `defaultPastedText` | `string` | `""` | Uncontrolled initial text value. |
+| `onPastedTextChange` | `(text: string) => void` | — | Fires whenever the pasted input changes. |
+| `parseText` | `(text, fields) => PasteParseResult` | `parseStructuredText` | Custom parser overriding built-in labeled-line and typed pattern matching. |
+| `onApply` | `(values: Record<string, string>, meta) => void \| Promise<void>` | — | Fires with only accepted mapped field values; rejections keep edits intact. |
+| `onClear` | `() => void` | — | Fires when clearing pasted content. |
+| `showPasteInput` | `boolean` | `true` | Shows or hides the built-in multiline paste `<textarea>`. |
+| `status` | `"idle" \| "applying" \| "applied" \| "error"` | — | Controlled apply status override. |
+| `errorMessage` | `string` | — | Custom error text shown when `status` is `"error"`. |
+| `title` | `string` | `"Paste to form"` | Header label and accessible region name. |
+
+<DataAttributesTable
+  data={[
+    {
+      title: "[data-status]",
+      value: ["idle", "applying", "applied", "error"],
+    },
+    {
+      title: "[data-confidence]",
+      value: ["exact", "pattern", "ambiguous"],
+    },
+    {
+      title: "[data-accepted]",
+      value: ["true", "false"],
+    },
+  ]}
+/>
+
+## Features
+
+### Deterministic Rule-Based Parsing
+
+Works 100% locally with zero API keys or LLMs. Recognizes `Key: Value` / `Key = Value` labels (including aliases), email addresses, URLs, ISO/US/month-name dates, phone numbers, and numbers.
+
+### Zero Silent Data Loss
+
+Unrecognized lines appear inside an expandable **Unrecognized lines (kept visible)** drawer and pass into `onApply` metadata (`unmatchedLines`) so pasted notes never vanish silently.
+
+## Accessibility
+
+### Keyboard Interactions
+
+<KeyboardShortcutsTable
+  data={[
+    {
+      keys: ["Tab"],
+      description: "Navigates from the paste input through each match checkbox, target field selector, Clear, and Apply buttons.",
+    },
+    {
+      keys: ["Space", "Enter"],
+      description: "Toggles match inclusion or submits accepted fields into the form.",
+    },
+  ]}
+/>
+
+- Uses `Checkbox` and `Collapsible` primitives across Base UI, Radix UI, and UI SDK.
+- Names every field reassignment control explicitly (`Target field for <value>`) and announces apply results via `aria-live="polite"`.

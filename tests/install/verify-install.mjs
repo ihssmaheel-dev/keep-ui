@@ -227,6 +227,8 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
         `${baseUrl}/r/why-disabled${suffix}.json`,
         `${baseUrl}/r/what-if-field${suffix}.json`,
         `${baseUrl}/r/task-island${suffix}.json`,
+        `${baseUrl}/r/repeat-my-edit${suffix}.json`,
+        `${baseUrl}/r/paste-to-form${suffix}.json`,
         `${baseUrl}/r/copy-button${suffix}.json`,
       ];
       await run(process.execPath, [shadcnEntry, "add", ...urls, "-y", "--overwrite"], tempDir);
@@ -240,6 +242,8 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
         path.join(basePrefix, "components", "why-disabled.tsx"),
         path.join(basePrefix, "components", "what-if-field.tsx"),
         path.join(basePrefix, "components", "task-island.tsx"),
+        path.join(basePrefix, "components", "repeat-my-edit.tsx"),
+        path.join(basePrefix, "components", "paste-to-form.tsx"),
         path.join(basePrefix, "components", "copy-button.tsx"),
         path.join(basePrefix, "lib", "diff.ts"),
         path.join(basePrefix, "lib", "diff-view.tsx"),
@@ -250,6 +254,8 @@ async function verifyTarget(name, setupFn, basePrefix, baseUrl) {
         path.join(basePrefix, "lib", "why-disabled.tsx"),
         path.join(basePrefix, "lib", "what-if-field.tsx"),
         path.join(basePrefix, "lib", "task-island.tsx"),
+        path.join(basePrefix, "lib", "repeat-my-edit.tsx"),
+        path.join(basePrefix, "lib", "paste-to-form.tsx"),
         path.join(basePrefix, "hooks", "use-copy-action.ts"),
       ]) {
         const installedFile = path.join(tempDir, rel);

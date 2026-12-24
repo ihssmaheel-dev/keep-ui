@@ -6,6 +6,8 @@
     "copy-button",
     "draft-recovery",
     "history-scrubber",
+    "paste-to-form",
+    "repeat-my-edit",
     "task-island",
     "undo-dock",
     "what-if-field",
